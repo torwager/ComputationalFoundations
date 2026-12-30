@@ -12,11 +12,13 @@ The standard GLM equation assumes that errors are IID, $ \sigma^2I $, where $I$ 
 
 Generalized least squares is used in **robust regression**, **time series** models, and **mixed effects** models.
 
-We begin with a known covariance matrix $\Sigma$. In this case, the optimal solution is to project the cases onto the inverse of this matrix. Define $W = \Sigma^{-1}$. The diagonals of $W$ reflect the weights on the cases.  The off-diagonal elements reflect what is needed to "decorrelate" the observations (sometimes called "whitening" or "sphering", in the sense that "white noise" is uncorrelated).  
+We begin with an error covariance matrix $\Sigma = \sigma^2 V$. Here $V$ is known: it describes the relative variances of the errors and the correlations among them. $\sigma^2$ is an overall scale, which we estimate from the data. In this case, the optimal solution is to project the cases onto the inverse of $V$. Define $W = V^{-1}$. The diagonals of $W$ reflect the weights on the cases.  The off-diagonal elements reflect what is needed to "decorrelate" the observations (sometimes called "whitening" or "sphering", in the sense that "white noise" is uncorrelated).  
 
-The GLS solution minimizes the "decorrelated" SSE, which are projected onto a space defined by the inverse of the variance/covariance matrix of observations $\Sigma$:
+The GLS solution minimizes the "decorrelated" SSE, which are projected onto a space defined by $W$, the inverse of the known covariance structure $V$:
 
-$$ SSE = (y - X\beta)^T\Sigma^{-1}(y - X\beta) $$
+$$ SSE = (y - X\beta)^TW(y - X\beta) $$
+
+Using $\Sigma^{-1}$ in place of $W$ gives the same $\hat{\beta}$, because the two differ only by the constant $\sigma^2$.
 
 Given a design matrix $X$, a response vector $Y$, and a weight matrix $W$, the normal equations are:
 
@@ -32,7 +34,7 @@ $$
 \hat{\beta}_{GLS} = (X^T W X)^{-1} X^T W Y
 $$
 
-If $W = \Sigma^{-1}$, the inner multiplication by W is a whitening/sphering transformation, which transforms a set random variables with a known covariance matrix into a set of new variables whose covariance is the identity matrix, meaning that they are uncorrelated and each have variance 1.
+With $W = V^{-1}$, the inner multiplication by $W$ is equivalent to applying a whitening/sphering transformation $Q$, with $Q^TQ = W$ (see below), to both $X$ and $y$. Whitening transforms a set of random variables with a known covariance structure into a set of new variables whose covariance is proportional to the identity matrix, meaning that they are uncorrelated and have equal variance.
 
 ## Weighted Least Squares
 
@@ -60,7 +62,7 @@ $$
 
 Where:
 - $\hat{e}$ is a vector of residuals
-- $W$ is the weight matrix, equal to the inverse covariance matrix $\Sigma^{-1}$
+- $W$ is the weight matrix, equal to $V^{-1}$, the inverse of the known covariance structure of the errors (so that $\Sigma = \sigma^2 V$)
 - $n$ is the number of observations
 - $p$ is the number of parameters estimated, including the intercept
 - $n-p$ is the error degrees of freedom
@@ -71,9 +73,9 @@ $$
 \text{Var}(\hat{\beta}_{GLS}) = \sigma^2(X^T W X)^{-1}
 $$
 
-There are multiple choices of Q. The important constraint is that $Q^TQ = W = \Sigma^{-1}$. Some choices are:
-1. Mahalanobis or ZCA whitening: $Q=\Sigma^{-1/2}$
-2. Cholesky whitening: $Q=L^T$, where $L$ is the Cholesky decomposition of $\Sigma^{-1}$
+There are multiple choices of Q. The important constraint is that $Q^TQ = W = V^{-1}$. Some choices are:
+1. Mahalanobis or ZCA whitening: $Q=V^{-1/2}$
+2. Cholesky whitening: $Q=L^T$, where $L$ is the Cholesky decomposition of $V^{-1}$
 3. PCA whitening
 
 A few more details are in [this paper](https://www.sciencedirect.com/science/article/abs/pii/S1053811905000364) on robust regression and pages on [WLS](https://en.wikipedia.org/wiki/Weighted_least_squares), GLS, whitening, and the Faraway book.

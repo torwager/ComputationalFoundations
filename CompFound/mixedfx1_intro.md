@@ -59,6 +59,8 @@ In the sleepstudy dataset, day (fixed) is measured within-participant. These are
 
 In the Ashar pain dataset, time (fixed) is measured within-participant (Pre- vs. Post treatment scores). Time is crossed with participant, because each participant is measured at each time.  Group (3 levels, fixed) is between-participant, as each participant belongs to only one group. We are most interested in the Group x Time interaction (or, perhaps better, the effect on Post controlling for Pre). The errors on the Group effect are *not* grouped by participant, but the errors on Time are.  We would therefore model Group with only fixed effects, and time grouped by the random participant effect. In Wilkinson notation: *Group + Time + Group x Time + (Time | participant)*.
 
+Note, however, that with only one observation per participant at each of the two time points, the random slope for Time cannot be separated from the residual error. The model has four variance parameters (the variance of the intercepts, the variance of the slopes, their covariance, and the residual variance), but two observations per person provide only three variances and covariances to estimate them from. The estimable model is *Group + Time + Group x Time + (1 | participant)*. This is valid because, in this special case, the variation across participants in the effect of Time is included in the error term. With complete data, the tests of Time and Group x Time are then identical to tests on the Post - Pre difference scores. If there are multiple observations per participant at each time point, random slopes should be modeled as well as the random intercept. (Random slopes can also be estimated with one observation per time point when there are more than two time points and time is modeled as a linear trend, as with day in the sleepstudy data above.)
+
 Random effects can be crossed or nested as well. Below, Items (e.g., emotional pictures) are nested within Valence (negative or positive for simplicity, but this could be a continuous variable as well). If we are interested in generalizing to new Items, we should model item-related variance as a random effect.
 ![structure1](images/mixedfx_structural_diagrams2.png)
 
@@ -171,7 +173,17 @@ $$
 tr(R^TR)^2/tr(R^TRR^TR)
 $$
 
-Given a known autocorrelation matrix $V$, the GLS solution for $H$ and $R$ are:
+With independent errors, as assumed so far, these equations simply return $p$ for the model and $n - p$ for the error. They become useful when the errors are correlated. Given a known autocorrelation matrix $V$, so that the errors have covariance $\sigma^2V$, there are two cases.
+
+**Case 1: The model is fit with ordinary least squares anyway.** $H$ and $R$ are as above, but the residuals no longer contain $n - p$ independent pieces of information. The Satterthwaite approximation for the effective dfe is (Worsley & Friston, 1995):
+
+$$
+dfe = \frac{[tr(RV)]^2}{tr(RVRV)}
+$$
+
+This is smaller than $n - p$ when the errors are correlated, and equals $n - p$ when $V = I$.
+
+**Case 2: The model is fit with GLS, using $V$.** The GLS solution for $H$ and $R$ are:
 
 $$
 H = X(X^TV^{-1}X)^{-1}X^TV^{-1}
@@ -181,15 +193,9 @@ $$
 R = I - H
 $$
 
-The equation for the Satterthwaite approximation of dfe is:
+GLS decorrelates (whitens) the residuals, and the residual variance is estimated from the whitened residuals, $\hat{\sigma}^2 = e^TV^{-1}e / (n - p)$. In this case the dfe is exactly $n - p$, and no approximation is needed.
 
-$$
-\text{trace}((RV)^T(RV))^2/\text{trace}((RV)^T(RV)(RV)^T(RV))
-$$
-
-Note: These last equations need further checking.
-
-This is a general form for the degrees of freedom based on the residual-inducing matrix and variance components. Note, the exact computation can vary based on the specific model and its assumptions.
+In mixed models, $V$ is not known. It depends on the variance components, which are estimated from the data. The Satterthwaite method in mixed-model software (e.g., lmerTest in R, or the 'DFMethod', 'satterthwaite' option in Matlab's fitlme) therefore works differently: for each fixed effect, it derives the dfe from the uncertainty in the estimated variance components.
 
 ```matlab
 % Matlab code
@@ -198,10 +204,18 @@ c = 0.5.^[0:size(X, 1)-1];  % autocorrelation matrix V under ar(1) with rho = 0.
 V = toeplitz(c);
 figure; imagesc(V)
 
+% Case 1: OLS fit, correlated errors
+H = X * inv(X'*X) * X';                     % Hat matrix
+R = eye(size(H)) - H;                       % Residual-inducing matrix
+dfe_Satt = trace(R*V)^2 / trace(R*V*R*V)    % Effective error degrees of freedom (less than n - p)
+
+% Case 2: GLS fit with known V
 H = X * inv(X'*inv(V) * X) * X' * inv(V);   % Hat matrix
 R = eye(size(H)) - H;                       % Residual-inducing matrix
-dfe_Satt = trace((R*V)'*(R*V))^2/trace((R*V)'*(R*V)*(R*V)'*(R*V)) % Error degrees of freedom
+dfe_GLS = trace(R' * inv(V) * R * V)        % Error degrees of freedom: exactly n - p
 ```
+
+Reference: Worsley, K. J., & Friston, K. J. (1995). Analysis of fMRI time-series revisited—again. NeuroImage, 2(3), 173-181.
 
 ## Shrinkage in mixed models
 

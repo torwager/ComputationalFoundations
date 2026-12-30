@@ -16,13 +16,13 @@ The Satterthwaite approximation is often employed in the context of linear mixed
 
 Let's say you're comparing the means of two populations with unequal variances. Satterthwaite's formula is used to approximate the effective degrees of freedom in situations when the two samples have unequal variances, leading to the use of a modified t-test known as the "Welch's t-test."
 
-In the context of matrix notation and mixed models, we can represent this in terms of the variance-covariance matrix of the fixed effects, often denoted $V$, and the residual-inducing matrix $M$.
+In matrix notation, we can represent this in terms of the residual-inducing matrix $R$ and the variance-covariance matrix of the residuals, $V$.
 
 The basic form in scalar notation is:
 
 $$ \text{DF} = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{(s_1^2/n_1)^2/(n_1-1) + (s_2^2/n_2)^2/(n_2-1)} $$
 
-In matrix notation, with $X$ as the design matrix, and using the residual-inducing matrix concept, the formula gets a bit more involved. For the sake of simplicity, let's look at the variance-covariance matrix of the residuals, which can be written in terms of the design matrix $X$ and the residual-inducing matrix $M$, such that:
+In matrix notation, with $X$ as the design matrix, and using the residual-inducing matrix concept, the formula gets a bit more involved. For the sake of simplicity, let's look at the variance-covariance matrix of the residuals, which can be written in terms of the design matrix $X$ and the residual-inducing matrix $R$, such that:
 
 $$ V = R \Sigma R' $$
 
@@ -32,6 +32,6 @@ Where:
 
 Using this concept, and considering the Satterthwaite approximation, the degrees of freedom can be written in terms of trace operations:
 
-$$ \text{DF} = \frac{\text{trace}(R V)^2}{\text{trace}(R V^2)} $$
+$$ \text{DF} = \frac{[\text{trace}(R V)]^2}{\text{trace}(R V^2)} $$
 
-This is a general form for the degrees of freedom based on the residual-inducing matrix and variance components. Note, the exact computation can vary based on the specific model and its assumptions.
+Because $R$ is symmetric and idempotent, this is the same as $[\text{trace}(R\Sigma)]^2 / \text{trace}(R\Sigma R\Sigma)$, the form given for an ordinary least squares fit with correlated errors in the [introduction to mixed effects](mixedfx1_intro.md). This is a general form for the degrees of freedom based on the residual-inducing matrix and the error covariance. Note, the exact computation can vary based on the specific model and its assumptions.
