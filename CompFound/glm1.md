@@ -15,7 +15,7 @@ The General Linear Model (GLM) is a statistical linear model that models a conti
 
 3. **Generalized Linear Model (also abbreviated as GLM):**
    - The "generalized linear model", is another, different extension of the GLM.
-   - It GLM extends the general linear model to allow for response variables that have error distribution models other than a normal distribution. It includes logistic regression, Poisson regression, etc.
+   - It extends the general linear model to allow for response variables that have error distribution models other than a normal distribution. It includes logistic regression, Poisson regression, etc.
    - A link function is introduced in this framework to relate the linear predictor to the mean of the response variable.
 
 This document describes the GLM with uncorrelated errors.
@@ -47,17 +47,17 @@ y_n \\
 \end{bmatrix}
 =
 \begin{bmatrix}
-1 & x_{11} & x_{12} & \ldots & x_{1p} \\
-1 & x_{21} & x_{22} & \ldots & x_{2p} \\
+1 & x_{11} & x_{12} & \ldots & x_{1,p-1} \\
+1 & x_{21} & x_{22} & \ldots & x_{2,p-1} \\
 \vdots & \vdots & \vdots & \ddots & \vdots \\
-1 & x_{n1} & x_{n2} & \ldots & x_{np} \\
+1 & x_{n1} & x_{n2} & \ldots & x_{n,p-1} \\
 \end{bmatrix}
 *
 \begin{bmatrix}
 \beta_0 \\
 \beta_1 \\
 \vdots \\
-\beta_p \\
+\beta_{p-1} \\
 \end{bmatrix}
 +
 \begin{bmatrix}
@@ -68,7 +68,7 @@ y_n \\
 \end{bmatrix}
 $$
 
-This is the same as multiplying each column of $X$ by it's corresponding $\beta$:
+This is the same as multiplying each column of $X$ by its corresponding $\beta$:
 
 $$
 \begin{bmatrix}
@@ -106,13 +106,13 @@ x_{n2} \\
 \end{bmatrix}
 \ldots
 +
-\beta_p
+\beta_{p-1}
 *
 \begin{bmatrix}
-x_{1p} \\
-x_{2p} \\
+x_{1,p-1} \\
+x_{2,p-1} \\
 \vdots \\
-x_{np} \\
+x_{n,p-1} \\
 \end{bmatrix}
 +
 \begin{bmatrix}
@@ -170,10 +170,10 @@ From "Practical Regression and Anova using R" by Julian Faraway, 2002
 Here's my version, with color:
 ![Geometry of GLM fits, tor's version](images/glm_geometry_tor.png)
 
-**multicolinearity**
+**multicollinearity**
 Importantly, the projection estimates the best overall linear combination. In an algebraic sense, the $X_{.i}\hat{\beta}$ partial fits combine to reach the point in the model subspace closest to the data $y$. Each $\hat{\beta_i}$ is thus estimated "controlling for" the other predictors, and are often interpreted as the **unique effects** that cannot be accounted for by other predictors in the model.   
-- If any of the predictors in $X$ is a perfect linear combination of the other predictors, $X$ is **rank-deficient** and does not span the a subspace equal to the number of predictors. In this case, there is no unique solution for $\hat{\beta}$, and the matrix $ (X^TX)^{-1} $ is not invertible.
-- If predictors are correlated but still linearly independent, the variance increases in proportion to the correlation.   
+- If any of the predictors in $X$ is a perfect linear combination of the other predictors, $X$ is **rank-deficient** and does not span a subspace with dimension equal to the number of predictors. In this case, there is no unique solution for $\hat{\beta}$, and the matrix $X^TX$ is not invertible.
+- If predictors are correlated but still linearly independent, the variance of the estimates increases with the correlation. The variance of $\hat{\beta}_j$ is multiplied by the variance inflation factor $1/(1 - R_j^2)$, where $R_j^2$ is the proportion of variance in predictor $j$ explained by the other predictors.   
 
 The following movies show a simulation with two predictors (X1 and X2) and a DV (y, Outcome). In both, there are strong positive effects of both predictors.  They differ only in the correlation between X1 and X2.  In the first, they are uncorrelated, and we can see that the regression plane is stable across repeated samples
 :
@@ -201,10 +201,10 @@ Where:
 The residual variance is:
 
 $$
-var(e) = \frac{1}{n-1} \sum_{i=1}^{n} {(e_i)^2} = \frac{S}{n-1}
+var(e) = \frac{1}{n-p} \sum_{i=1}^{n} {(e_i)^2} = \frac{S}{n-p}
 $$
 
-The residual standard deviation is $ \sqrt{var(e)} $. It is a measure of the average deviation of observations from the model's predictions.   
+Here $S$ is evaluated at $\hat{\beta}$, and $n-p$ is the error degrees of freedom (see below). For an intercept-only model, $p=1$ and the denominator is the familiar $n-1$. The residual standard deviation is $ \sqrt{var(e)} $. It is a measure of the average deviation of observations from the model's predictions.   
 
 ## Degrees of freedom
 
@@ -218,7 +218,7 @@ In the case of error df, assuming the errors are independent, it is the number o
 
 In the context of the General Linear Model, the standard errors of the estimated coefficients, $\hat{\beta}$s, quantifies the uncertainty associated with the estimates. They provide crucial information for hypothesis testing and for constructing confidence intervals around $\hat{\beta}$s.  
 
-The standard error is a measure of the expected average deviation of the model's parameter estimates $\hat{\beta}$ given the sampling error $ var(e) $. In general, it is related to $ var(e) / sqrt(dfe) $, where $dfe$ is the error degrees of freedom. This is due to the Central Limit Theorem, which posits that the error of an estimate is inversely proportional to $ \sqrt{n} $.
+The standard error is a measure of the expected average deviation of the model's parameter estimates $\hat{\beta}$ given the sampling error $ var(e) $. In general, it scales with the residual standard deviation divided by the square root of the sample size, $\sqrt{var(e)} / \sqrt{n}$. This is because the variance of an average of $n$ independent observations is the variance of a single observation divided by $n$.
 
 The covariance of $\hat{\beta}$ is given by:
 
@@ -232,9 +232,9 @@ This is a variance/covariance matrix.
 
 From this, the standard error (SE) of each $\hat{\beta}_i, i=1...p$ is the square root of its variance:
 
-$$ SE(\hat{\beta_i}) = \sqrt{\text{Var}(\hat{\beta_{ii}})} $$
+$$ SE(\hat{\beta}_i) = \sqrt{[\text{Var}(\hat{\beta})]_{ii}} $$
 
-where $ii$ denotes the $i$th diagonal element of the $p x p$ matrix $ \text{Var}(\hat{\beta}) $.
+where $ii$ denotes the $i$th diagonal element of the $p \times p$ matrix $ \text{Var}(\hat{\beta}) $.
 
 The standard error provides a measure of the variability or dispersion of the estimator. A smaller standard error indicates a more stable estimator. When conducting hypothesis tests, a larger standard error (relative to the magnitude of $\hat{\beta}$) might make it harder to reject the null hypothesis that the coefficient is zero, since the coefficient estimate is less precise.
 
@@ -273,4 +273,4 @@ Generally, this will be Python, R, or Matlab.
 
 Include expressions for calculating $\hat{\beta}$, $var(\beta)$, dfe, and $R^2$.
 
-Note: We will validate this later and apply it to a real dataset (Ashar et al. 2022) later.
+Note: We will validate this and apply it to a real dataset (Ashar et al. 2022) later.

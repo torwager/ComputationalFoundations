@@ -9,14 +9,13 @@ This study is a randomized clinical trial (RCT) of patients with chronic back pa
 
 Here's what the improvement looks like for the 3 groups:
 ![Ashar_violins](images/asharviolins.png)
-![Ashar_violins](images/Asharviolins.png)
 ![Ashar_pre vs post](images/asharprepost.png)
 
 Let's recreate a GLM from scratch and do an analysis of this dataset.
 The goal: Assess whether pain changes with Pain Reprocessing Therapy treatment and/or placebo treatment relative to usual care.
 
 The walkthrough below loads the dataset in Matlab and creates a simple version of the dataset we'll work with:
-**NOTE**:  You will need CANlab Core Tools (canlab.gitub.io) on your Matlab path to recreate the plots.
+**NOTE**:  You will need CANlab Core Tools (canlab.github.io) on your Matlab path to recreate the plots.
 
 <iframe src="matlab_html/Load_sample_Ashar_dataset.html" width="120%" height="800px"></iframe>
 

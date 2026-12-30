@@ -48,7 +48,7 @@ Let's identify some key corresponding output in each model.
 2. Make a table comparing t-values, P-values, and dfe for the different methods (3 here and 1-2 new ones)
 3. Compare effects of different options (e.g., ReML vs. ML, bootstrap)
 
-##Mixed effects in Python
+## Mixed effects in Python
 
 Mixed effects models are available in R (lmer, lme4) and Matlab (fitlme and related others).
 

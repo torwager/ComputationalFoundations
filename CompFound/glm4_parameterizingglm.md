@@ -24,11 +24,11 @@ $$
 
 The design matrix $ X $ has $ n_1 + n_2 $ rows, corresponding to all the samples from both groups, and 2 columns (intercept and group indicator).
 - The first column (all ones) represents the intercept. $\hat{\beta}_0$, the slope for the first column, reflects the average $y$ value when the other predictor is zero -- that is, the midpoint of the two groups, or the average of Group 1 and 2.  
-- The second column is an effects-coded variable: it is -1 for all samples from Group 1 (the reference group) and 1 for all samples from Group 2. $\hat{\beta}_1$ reflects Group 2 - Group 1.  
+- The second column is an effects-coded variable: it is -1 for all samples from Group 1 (the reference group) and 1 for all samples from Group 2. $\hat{\beta}_1$ reflects half the difference, (Group 2 - Group 1) / 2. (With codes of -0.5 and 0.5 it would equal the full difference.)  
 
 As long as we are not interested in the significance of the intercept, there are many codes that will work. We can use any two different numbers. If we change the codes, the **scale** of $\hat{\beta}_1$ will change, but not the t-value or P-value, because the scale is "canceled out" in the t-test. In addition, the interpretation of the intercept will change, and its significance (t- and P-value) will as well.
 
-For example, we could use **dummy codes** of 0 and 1 for Groups 1 and 2, respectively. This would make the intercept reflect the mean of Group 1, and it's P-value reflect whether Group 1's scores were significantly different from 0.  
+For example, we could use **dummy codes** of 0 and 1 for Groups 1 and 2, respectively. This would make the intercept reflect the mean of Group 1, and its P-value reflect whether Group 1's scores were significantly different from 0.  
 
 In brain imaging, we often care about whether the average subject's value (e.g., brain activity) is significantly different from 0, controlling for other predictors, so we care about the intercept. This makes effect codes very useful.
 
@@ -91,7 +91,7 @@ Creates 3 columns, each containing a set of codes for a regressor.
 
 **Helmert coding** is the opposite of difference coding:  instead of comparing each level of categorical variable to the mean of the previous levels, it is compared to the mean of the subsequent levels.
 
-Which should you choose?  An orthognal set is always a good bet. But it depends on what effects you want to be able to interpret.
+Which should you choose?  An orthogonal set is always a good bet. But it depends on what effects you want to be able to interpret.
 
 [here](https://stats.oarc.ucla.edu/spss/faq/coding-systems-for-categorical-variables-in-regression-analysis/) is a useful page on this.
 
@@ -101,14 +101,14 @@ Which should you choose?  An orthognal set is always a good bet. But it depends 
 
 $$
 X = \begin{bmatrix}
--0.6708  &  0.5000  & -0.6708  \\
--0.2236  & -0.5000  & -0.2236  \\
- 0.2236  & -0.5000  &  0.2236  \\
- 0.6708  &  0.5000  &  0.6708  \\
+-0.6708  &  0.5000  & -0.2236  \\
+-0.2236  & -0.5000  &  0.6708  \\
+ 0.2236  & -0.5000  & -0.6708  \\
+ 0.6708  &  0.5000  &  0.2236  \\
  \end{bmatrix}
  $$
 
-*c = [-3 -1 1 3; 1 -1 -1 1]'; c(:, 3) = c(:, 1)./norm(c(:, 1)) .^ 3*
+*c = [-3 -1 1 3; 1 -1 -1 1; -1 3 -3 1]';   % linear, quadratic, cubic*
 *c = [c(:, 1) ./ norm(c(:, 1)) c(:, 2) ./ norm(c(:, 2)) c(:, 3) ./ norm(c(:, 3))]*
 
 ## ANCOVA
@@ -146,7 +146,7 @@ Where:
 
 The coefficients estimated in an ANCOVA model will give:
 
-1. The overall mean (from the intercept).
+1. The overall mean (from the intercept), provided the covariate is mean-centered. With an uncentered covariate, the intercept is the predicted value when the covariate equals 0.
 2. The adjusted effect of the treatment (after accounting for the covariate).
 3. The influence of the covariate on the dependent variable.
 
