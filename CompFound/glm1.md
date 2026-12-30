@@ -162,7 +162,7 @@ Geometrically, this is the **orthogonal projection** of $y$ onto the model subsp
 
 The **model fits** $X\hat{\beta}$ provide the fitted values, the best linear combination of columns of $X$, where "best" minimizes the SSE.
 
-The figure below illustrates this for a dataset with 3 data points, meaning $y$ is a 3-length vector describing a point in 3-D space. This extends to n-D space with $n$ independent observations. The axes are orthogonal if the observations are independent (as assumed in the GLM). $X$ has 2 columns and spans a 2-D space (a plane). The fitted values are contained in the vector closest to the data that lies in the model subspace (in the **image** in algebraic terms). The error values are contained in the vector orthogonal to the fits (in the **kernel** in algebra) that, when added to the fits, matches the data.
+The figure below illustrates this for a dataset with 3 data points, meaning $y$ is a 3-length vector describing a point in 3-D space. This extends to n-D space with $n$ independent observations. The axes are orthogonal if the observations are independent (as assumed in the GLM). $X$ has 2 columns and spans a 2-D space (a plane). The fitted values are contained in the vector closest to the data that lies in the model subspace (in the **image** in algebraic terms). The error values are contained in the vector orthogonal to the fits (in the **kernel** of $X^T$ in algebra, which is the set of all vectors orthogonal to the image of $X$) that, when added to the fits, matches the data.
 
 ![Geometry of GLM fits](images/glm_geometry.png)
 From "Practical Regression and Anova using R" by Julian Faraway, 2002
@@ -240,7 +240,7 @@ The standard error provides a measure of the variability or dispersion of the es
 
 More precisely, the $ SE(\hat{\beta_i}) $ is the denominator of the t-statistic that forms the basis for parametric inferences (hypothesis tests).
 
-The standard error is influenced by the sample size. With larger sample sizes, the standard error tends to decrease, which leads to more precise estimates. If observations are not independent and errors are correlated, this will also increase the standard error of estimates, as we have less data than we think we have.
+The standard error is influenced by the sample size. With larger sample sizes, the standard error tends to decrease, which leads to more precise estimates. If observations are not independent and errors are correlated, this will also increase the true standard error of estimates, as we have less data than we think we have. The standard errors that the GLM reports do not account for this, so with positively correlated errors they are typically too small.
 
 Standard errors and degrees of freedom are used in statistical inference.
 

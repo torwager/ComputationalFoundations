@@ -40,7 +40,7 @@ A special case is **weighted least squares**, in which W is a diagonal matrix su
 
 If the errors are still assumed to be uncorrelated, but have unequal variance, then the optimal solution is to weight the observations by the inverse of their error variances. Weighting means that some observations have more influence on the regression slopes $\beta$ than others.
 
-Generally, weighting applies if the error variances of some cases are known and assumed to be different than those of other cases. Craig Aitken (1935) showed that when a weighted sum of squared residuals is minimized, $\hat{\beta}$ is the Best Linear Unbiased Estimate if each weight is equal to the reciprocal of the variance of the measurement. The best in this context is the minimum variance estimate.  Thus, if we knew the variance of the observations, weighting by their inverse (the **precision**) would give us the BLUE.
+Generally, weighting applies if the error variances of some cases are known and assumed to be different than those of other cases. Alexander Craig Aitken (1935) showed that when a weighted sum of squared residuals is minimized, $\hat{\beta}$ is the Best Linear Unbiased Estimate if each weight is equal to the reciprocal of the variance of the measurement. The best in this context is the minimum variance estimate.  Thus, if we knew the variance of the observations, weighting by their inverse (the **precision**) would give us the BLUE.
 
 This idea motivates the downweighting of outliers in **robust regression**, and the downweighting of low-precision groups of observations (e.g., low-precision subjects) in **mixed effects models**.
 
@@ -135,7 +135,7 @@ Generalized Estimating Equations (GEE): While not GLS in the strictest sense, GE
 
 ## GLS in Mixed Effects Models
 
-In mixed effects models, the error terms can have both fixed and random components. The random effects introduce correlation among the observations, and the variance of the residuals might change across levels of a grouping factor. GLS becomes particularly useful in this context.
+Mixed effects models include both fixed and random effects. The random effects introduce correlation among the observations, and the variance of the residuals might change across levels of a grouping factor. GLS becomes particularly useful in this context.
 
 When fitting mixed-effects models, the weights $W$ are used to adjust for this heteroscedasticity and correlation in the residuals. The weighted model gives more weight to observations with smaller variances (higher precision) and less weight to those with larger variances (lower precision).
 
@@ -148,11 +148,11 @@ The Gauss-Markov theorem is a fundamental result in the theory of linear regress
 
 The conditions or assumptions of the Gauss-Markov theorem are:
 
-1. Linearity: The relationship between the predictors and the response variable is linear.
-2. Independence: Observations are independent of each other.
-3. Homoscedasticity: The variance of the errors is constant across all levels of the independent variables.
-4. No endogeneity: The error terms are uncorrelated with the predictors.
-5. No measurement error: The independent variables are measured without error.
+1. Linearity: The response variable is a linear function of the parameters, plus error.
+2. Full rank: No predictor is a perfect linear combination of the others, so $X^TX$ is invertible.
+3. No endogeneity: The errors have mean zero and are unrelated to the predictors. (Measurement error in the predictors is one common way this is violated.)
+4. Homoscedasticity: The variance of the errors is constant across all observations.
+5. Uncorrelated errors: The errors of different observations are uncorrelated with one another. (Independent observations satisfy this.)
 
 It's important to note that the Gauss-Markov theorem does not require the errors to be normally distributed. However, for hypothesis testing and the construction of confidence intervals, the additional assumption of normally distributed errors is often made.
 

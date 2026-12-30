@@ -71,13 +71,13 @@ X = \begin{bmatrix}
 $$
 
 **Difference coding** (or Reverse Helmert coding)
-In this coding system, each level is compared to the mean of the previous levels.
+In this coding system, each level is compared to the mean of the previous levels. With the signs used here, each $\hat{\beta}$ is proportional to the mean of the previous levels minus the current level.
 
 $$
 X = \begin{bmatrix}
-1 & 0.5 & 0.33 \\
--1 & 0.5 & 0.33 \\
-0 & -1 & 0.33 \\
+1 & 1/2 & 1/3 \\
+-1 & 1/2 & 1/3 \\
+0 & -1 & 1/3 \\
 0 & 0 & -1 \\
 \end{bmatrix}
 $$

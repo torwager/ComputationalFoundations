@@ -28,7 +28,7 @@ These quantities are central to **parameter recovery**, the ability of a model t
 
 In the context of inference, power and FPR are arguably the most important aspects of a model's performance to test.
 
-- **Power** is the model's **sensitivity** to true effects, $P(reject | \beta \neq 0)$. It is defined in classical test theory as $ 1 - \beta $, where $\beta$ is the Type II error rate or "miss" rate. (This is NOT the same $\beta$ as in GLM!)
+- **Power** is the model's **sensitivity** to true effects, $P(reject | \beta \neq 0)$. It is defined in classical (Neyman-Pearson) hypothesis testing as $ 1 - \beta $, where $\beta$ is the Type II error rate or "miss" rate. (This is NOT the same $\beta$ as in GLM!)
 - **FPR** is the model's likelihood of generating a falsely significant test of a parameter (or combination) if the true value is 0, $P(reject | \beta = 0)$, referred to as $\alpha$ in test theory. As we normally specify an acceptable $\alpha$ in an inferential test (e.g., P < 0.05), we'd like to know that a model's observed $\alpha$ is consistent with our assumptions.  This is equivalent to 1 - **specificity**. This is related to **coverage**, how likely it is that the true parameter value lies within the estimated confidence interval (or credible interval, in a Bayesian context). For example, we'd like to know that a 95% confidence interval actually covers the true parameter value 95% of the time.  
 
 Power is sensitive to the true **effect size** and sample size, and so are often simulated across a range of these. FPR shouldn't be sensitive to these, but some tests may perform differently with, e.g., small samples.  

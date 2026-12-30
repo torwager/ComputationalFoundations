@@ -19,7 +19,7 @@ where $e$ is the vector of residuals, $n$ is the number of observations, and $p$
 
 - $(X^T X)^{-1}_{jj}$  is the $j$ -th diagonal element of the inverse of the matrix $X^T X$ , which is the matrix of sums of squares and cross-products of the design matrix $X$ .
 
-The P-value comes from a t-distribution, which is a Normal (Gaussian) distribution adjusted for the fact that there are not really $n$ independent observations, and thus not really $n$ error df, if we have estimated some parameters ($p$ parameters, to be precise) and removed them when estimating the residual error. The t-statistic, $t_j$ , can be compared to a t-distribution with $n-p$  degrees of freedom to determine the significance of the $j$ -th predictor.
+The P-value comes from a t-distribution rather than a Normal (Gaussian) distribution because the error variance $\sigma^2$ is not known and has to be estimated from the residuals. That estimate rests on $n-p$ error df rather than $n$, because we have estimated $p$ parameters and removed them when estimating the residual error. The t-distribution has heavier tails than the Normal to account for the uncertainty in $\hat{\sigma}^2$, and it approaches the Normal as the error df increase. The t-statistic, $t_j$ , can be compared to a t-distribution with $n-p$  degrees of freedom to determine the significance of the $j$ -th predictor.
 
 ## Contrasts
 

@@ -223,13 +223,13 @@ $\sigma^2_{w, i}$ depends on:
 
 In practice, some packages like lmer (in R) ignore (3) above and assume equal error variances across all participants.
 
-As shrinkage for is proportional to $\sigma^2_{b, i} + \sigma^2_{w, i}$, the individual-level BLUP or CM is a weighted average of population-level and individual-level estimates, with weights for effects $i={1...I}$ equal to:
+The amount of shrinkage is the share of that total variance that is within-person, $\sigma^2_{w, i} / (\sigma^2_{b, i} + \sigma^2_{w, i})$. The individual-level BLUP or CM is a weighted average of the individual-level and population-level estimates, $W\hat{\beta}_{individual} + (I - W)\hat{\beta}_{population}$, with the weight on the individual-level estimates equal to:
 
 $$
-w = diag(\frac{\hat{U_g}}{\hat{U_g} + \sigma^2{(Z^TVZ)}^{-1}})
+W = \hat{U}_g \left( \hat{U}_g + \sigma^2 (Z^TV^{-1}Z)^{-1} \right)^{-1}
 $$
 
-As $\sigma^2 \to 0$, the individual estimate becomes very precise, and $w \to  1$.  As $U_g \to 0$, $w \to 0$, and all BLUPs are the population-level estimates. With equal within-person and population-level (random effects) variance, $w = 1/2$.
+Here $\hat{U}_g$ is the between-person covariance matrix of the effects and $\sigma^2 (Z^TV^{-1}Z)^{-1}$ is the within-person covariance of one person's estimates. For a single effect (or uncorrelated effects), this reduces to the weight $w = \sigma^2_{b} / (\sigma^2_{b} + \sigma^2_{w})$ for each effect. As $\sigma^2 \to 0$, the individual estimate becomes very precise, and $w \to  1$.  As $U_g \to 0$, $w \to 0$, and all BLUPs are the population-level estimates. With equal within-person and population-level (random effects) variance, $w = 1/2$.
 
 Note: This section needs further checking for accuracy and completeness.
 
