@@ -8,7 +8,7 @@ https://torwager.github.io/ComputationalFoundations/
 
 The book source is in `CompFound/` and is built with [Jupyter Book](https://jupyterbook.org) version 2. The configuration and table of contents are in `CompFound/myst.yml`.
 
-You need Python and [Node.js](https://nodejs.org) (version 20 or later).
+You need Python and [Node.js](https://nodejs.org) (version 22 or later).
 
 ```bash
 pip install -r CompFound/requirements.txt
