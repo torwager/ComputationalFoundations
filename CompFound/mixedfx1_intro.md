@@ -59,11 +59,11 @@ In the sleepstudy dataset, day (fixed) is measured within-participant. These are
 
 In the Ashar pain dataset, time (fixed) is measured within-participant (Pre- vs. Post treatment scores). Time is crossed with participant, because each participant is measured at each time.  Group (3 levels, fixed) is between-participant, as each participant belongs to only one group. We are most interested in the Group x Time interaction (or, perhaps better, the effect on Post controlling for Pre). The errors on the Group effect are *not* grouped by participant, but the errors on Time are.  We would therefore model Group with only fixed effects, and time grouped by the random participant effect. In Wilkinson notation: *Group + Time + Group x Time + (Time | participant)*.
 
-Random effects can be crossed or nested as well. Below, Items (e.g., emotional pictures) are nested within Valence (negative or positive for simplicity, but this could be a continouous variable as well). If we are interested in generalizing to new Items, we should model item-related variance as a random effect.
+Random effects can be crossed or nested as well. Below, Items (e.g., emotional pictures) are nested within Valence (negative or positive for simplicity, but this could be a continuous variable as well). If we are interested in generalizing to new Items, we should model item-related variance as a random effect.
 ![structure1](images/mixedfx_structural_diagrams2.png)
 
 If each Item I1...Ik is measured for each person, Item and Participant are **crossed**.
-We would indicate that with separate random effects:  *Valence + (Valence | participant) + (1 | Item)*. This means that each unique items has its own item-level mean estimate in the model, and the Item-level variance is independent of the Participant-level variance.
+We would indicate that with separate random effects:  *Valence + (Valence | participant) + (1 | Item)*. This means that each unique item has its own item-level mean estimate in the model, and the Item-level variance is independent of the Participant-level variance.
 
 However, if  each Item I1...Ik is measured on only ONE person, so that different participants see different items, Item and Participant are **nested**.
 We would indicate that with a nested random effects:  *Valence + (Valence | participant/item)*. However, if you do not have multiple measures on each item, you cannot estimate such a model, because you can't separate item-level variance from residual error variance.
@@ -99,7 +99,7 @@ For more on crossed and nested random effects, see
 [Krzywinski 2014 Nature Methods](papers/Krzywinski_et_al-2014-Nature_Methods.pdf)
 
 the Clapham mixed effects video on Youtube:
-[![Clapham](https://youtu.be/QCqF-2E86r0/0.jpg)](https://www.youtube.com/watch?v=QCqF-2E86r0)
+[![Clapham](https://img.youtube.com/vi/QCqF-2E86r0/0.jpg)](https://www.youtube.com/watch?v=QCqF-2E86r0)
 
 ## Two-stage summary statistics and mixed effects
 
@@ -142,7 +142,7 @@ Two ways to obtain P-values for fixed effects are:
 Given the hat (projection) matrix:
 
 $$
-H = X(X^TX)^{-1}X';
+H = X(X^TX)^{-1}X^T
 $$
 
 The equation for the Satterthwaite approximation in general is:
@@ -174,7 +174,7 @@ $$
 Given a known autocorrelation matrix $V$, the GLS solution for $H$ and $R$ are:
 
 $$
-H = X(X^TV^{-1}X)^{-1}X'V^{-1}
+H = X(X^TV^{-1}X)^{-1}X^TV^{-1}
 $$
 
 $$
@@ -229,7 +229,7 @@ $$
 w = diag(\frac{\hat{U_g}}{\hat{U_g} + \sigma^2{(Z^TVZ)}^{-1}})
 $$
 
-As $sigma^2 \to 0$, the individual estimate becomes very precise, and $w \to  1$.  As $U_g \to 0$, $w \to 0$, and all BLUPs are the population-level estimates. With equal within-person and population-level (random effects) variance, $w = 1/2$.
+As $\sigma^2 \to 0$, the individual estimate becomes very precise, and $w \to  1$.  As $U_g \to 0$, $w \to 0$, and all BLUPs are the population-level estimates. With equal within-person and population-level (random effects) variance, $w = 1/2$.
 
 Note: This section needs further checking for accuracy and completeness.
 
@@ -246,13 +246,13 @@ Is this a problem?  Generally, yes. You're likely going to make conclusions abou
 
 Testing the significance of random effects requires obtaining P-values for whether the random effects variance is different from 0. This amounts to testing whether there are individual differences across levels of random factors like Subject, Mouse, or Cell above. This is sometimes done with F-tests, but their performance is poor. Likelihood ratio tests excluding the random effects is a more well-accepted approach.
 
-Just because you do not detect a "significant" random effect, it does not mean you can exclude it from the model.  Such tests are not very inaccurate and subject to low power in many cases. As with all classical significance tests, the lack of a significant effect does **not** demonstrate that no effect exists -- just that you cannot detect it with enough confidence. Therefore, do not test the signficance of your random effects and omit them from the model if they are non-significant. You will mis-estimate the error variance and dfe, and make invalid inferences.
+Just because you do not detect a "significant" random effect, it does not mean you can exclude it from the model.  Such tests are not very accurate and are subject to low power in many cases. As with all classical significance tests, the lack of a significant effect does **not** demonstrate that no effect exists -- just that you cannot detect it with enough confidence. Therefore, do not test the significance of your random effects and omit them from the model if they are non-significant. You will mis-estimate the error variance and dfe, and make invalid inferences.
 
 
 ## Know when not to model an effect as random
 
 A very common situation in psychology and neuroscience is to measure only a few levels of a variable. You might measure "hard" and "easy" math problems, or 3 levels of pain, or 8 body sites. Do you want to generalize to other levels? You might, but you can't. For example:
-- You can't say that a training intervention affects performance on math problems that are harder or easier that those you tested.
+- You can't say that a training intervention affects performance on math problems that are harder or easier than those you tested.
 - You can't say that a drug treatment affects pain responses to stimulus intensities or a body site you didn't test.
 
 In some cases, it doesn't really make sense to think of these variables as drawn at random from a population.  There's not an infinite population of pain intensity levels or difficulty levels -- there's a continuum. And unlike participants, which we assume we can sample at random, intensity levels are not interchangeable for one another. The generalizability issue comes down to the question of whether the effects hold beyond the range of conditions under which you tested them. Thus, a solution is to sample a reasonable range and be careful not to extend inferences to levels far outside of that range.  In this situation, you'd model intensity and difficulty levels as fixed effects, or (if more levels are included) treat them as continuous fixed effects.
@@ -264,7 +264,7 @@ Likewise, there is not an infinite population of body sites, and body sites are 
 - Replicate the study using a different set of items
 - Make and validate predictions for new (untrained) items
 
-![juddcrossedrfxpower](juddcrossedrfxpower.png)
+![juddcrossedrfxpower](images/juddcrossedrfxpower.png)
 
 More generally, I'm not sure it's a great idea to ask your P-values to do all the generalization work for you. There will always be boundary conditions that it is difficult to test, and certainly difficult to sample broadly enough to include them as random effects in a mixed effects model. Experimenter, set and setting (testing location), time of year, population, paradigm design features, etc., etc. are all potential boundary conditions that could lead to a failure to generalize.  We need to see which effects are robust across variations in these.
 

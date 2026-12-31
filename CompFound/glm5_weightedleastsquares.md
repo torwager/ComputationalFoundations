@@ -3,7 +3,7 @@
 
 Generalized least squares (GLS) is an extension of the ordinary least squares (OLS) method used for regression analysis that allows for the weighting of cases and whitening of correlated residuals.
 
-The standard GLM equation assumes that errors are IID, $ \sigma^2I $, where $I$ is an $m x m$ identity matrix. This implies that the variances of all errors are equal and uncorrelated. But in many cases, the variances are not equal (i.e., show heteroscedasticity), including:
+The standard GLM equation assumes that errors are IID, $ \sigma^2I $, where $I$ is an $n \times n$ identity matrix. This implies that the variances of all errors are equal and uncorrelated. But in many cases, the variances are not equal (i.e., show heteroscedasticity), including:
 
 - Outliers: Some observations are assumed to come from a different distribution, perhaps with poor process control or data acquisition errors or artifacts
 - Group differences in variance: Some groups (e.g., patient groups) have higher or lower error variances
@@ -26,7 +26,7 @@ $$
 
 $$
 
-The WLS estimator $\hat{\beta}_{GLS}$ for the regression coefficients is given by:
+The GLS estimator $\hat{\beta}_{GLS}$ for the regression coefficients is given by:
 
 $$
 \hat{\beta}_{GLS} = (X^T W X)^{-1} X^T W Y
@@ -36,9 +36,9 @@ If $W = \Sigma^{-1}$, the inner multiplication by W is a whitening/sphering tran
 
 ## Weighted Least Squares
 
-A special case is **weighted least squares**, in which W is a diagonal matrix such that the diagonals of W contain weights on the observations and the off-diagonals are 0. In this case, the weights are
+A special case is **weighted least squares**, in which W is a diagonal matrix such that the diagonals of W contain weights on the observations and the off-diagonals are 0.
 
-If the errors are still assumed to be uncorrelated, but have unequal variance, then the optimal solution is to weight the observations by their inverses. Weighting means that some observations have more influence on the regression slopes $\beta$ than others.
+If the errors are still assumed to be uncorrelated, but have unequal variance, then the optimal solution is to weight the observations by the inverse of their error variances. Weighting means that some observations have more influence on the regression slopes $\beta$ than others.
 
 Generally, weighting applies if the error variances of some cases are known and assumed to be different than those of other cases. Craig Aitken (1935) showed that when a weighted sum of squared residuals is minimized, $\hat{\beta}$ is the Best Linear Unbiased Estimate if each weight is equal to the reciprocal of the variance of the measurement. The best in this context is the minimum variance estimate.  Thus, if we knew the variance of the observations, weighting by their inverse (the **precision**) would give us the BLUE.
 
@@ -46,7 +46,7 @@ This idea motivates the downweighting of outliers in **robust regression**, and 
 
 ## Variance of $\hat{\beta}_{GLS}$ and BLUE
 
-The generalization of the GLM to account for correlated variables and unequal variances is an extension of the GLM. Let $Q$ be the Cholesky decomposition of $W$, that is, a matrix such that $W = Q^TQ$. If we multiply each side Q, applying $Q$ to both $X$ and $y$, we obtain $Qy=QX\hat{\beta} + Q\epsilon$.
+The generalization of the GLM to account for correlated variables and unequal variances is an extension of the GLM. Let $Q$ be the Cholesky decomposition of $W$, that is, a matrix such that $W = Q^TQ$. If we multiply each side by $Q$, applying $Q$ to both $X$ and $y$, we obtain $Qy=QX\beta + Q\epsilon$.
 
 The SSE is ${(Q\epsilon)}^T(Q\epsilon)$
 
@@ -55,7 +55,7 @@ WLS therefore minimizes the weighted sums of squares, with weights of $Q^TQ=W$.
 The residual variance $\sigma^2$ is:
 
 $$
-\sigma^2 = \hat{e}'W\hat{e} ./ (n - p)
+\hat{\sigma}^2 = \frac{\hat{e}^T W \hat{e}}{n - p}
 $$
 
 Where:
@@ -68,7 +68,7 @@ Where:
 The variance-covariance matrix of $\hat{\beta}_{GLS}$ is:
 
 $$
-\text{Var}(\hat{\beta}_{WLS}) = \sigma^2(X^T W X)^{-1}
+\text{Var}(\hat{\beta}_{GLS}) = \sigma^2(X^T W X)^{-1}
 $$
 
 There are multiple choices of Q. The important constraint is that $Q^TQ = W = \Sigma^{-1}$. Some choices are:
@@ -80,7 +80,7 @@ A few more details are in [this paper](https://www.sciencedirect.com/science/art
 
 ## Relationship with Mahalanobis Distance
 
-The GLS solution is closely related to the Mahalanobis Distance.  Mahalanobis distance is a measure of the distance between a point the center of a distribution, taking into account the variances and covariances of the variables. It is especially useful in multivariate data analysis when variables are correlated. The distance is defined as:
+The GLS solution is closely related to the Mahalanobis Distance.  Mahalanobis distance is a measure of the distance between a point and the center of a distribution, taking into account the variances and covariances of the variables. It is especially useful in multivariate data analysis when variables are correlated. The distance is defined as:
 
 $$
 D^2 = diag((X - \bar{X}) \Sigma^{-1} (X - \bar{X})^T)
@@ -89,11 +89,11 @@ $$
 Where:
 
 - $D^2$ is the squared Mahalanobis distance
-- $X$ is an $m x p$ matrix of observations, where each column is a point in p-dimensional space
+- $X$ is an $n \times p$ matrix of observations, where each row is a point in $p$-dimensional space
 - $\bar{X}$ is the mean vector of the data.
 - $\Sigma^{-1}$ is the inverse of the covariance matrix of the data.
 
-If X is transposed to be an $m x p$ matrix, as is our convention here, Matlab code for Mahalanobis distance is:
+With $X$ as an $n \times p$ matrix (rows are observations), as is our convention here, Matlab code for Mahalanobis distance is:
 *d2 = diag((X - mean(X)) * inv(cov(X)) * (X - mean(X))')*
 
 The Mahalanobis distance transforms the data into a space where the covariance matrix is the identity, and then computes the Euclidean distance in this transformed space. This allows it to account for correlations between variables and the relative variability of each variable. Thus, the distance is expressed in units of the standard deviation along the major axes of covariance. The distances are "whitened" or "sphered".

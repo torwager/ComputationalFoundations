@@ -5,10 +5,11 @@ title: Computational Foundations for Neuroscience
 author: Tor Wager & others
 logo: images/yellow_flower_logo.png
 
-# Force re-execution of notebooks on each build.
+# Use the outputs stored in the notebooks; do not re-execute them on each build.
+# (Several notebooks need packages, data or model downloads that a book build does not have.)
 # See https://jupyterbook.org/content/execute.html
 execute:
-  execute_notebooks: force
+  execute_notebooks: "off"
 
 # Define the name of the latex output file for PDF builds
 latex:
@@ -22,8 +23,8 @@ bibtex_bibfiles:
 # Information about where the book exists on the web
 repository:
   url: https://github.com/torwager/ComputationalFoundations  # Online location of your book
-  path_to_book: docs  # Optional path to your book, relative to the repository root
-  branch: master  # Which branch of the repository should be used when creating links (optional)
+  path_to_book: CompFound  # Optional path to your book, relative to the repository root
+  branch: main  # Which branch of the repository should be used when creating links (optional)
 
 # Add GitHub buttons to your book
 # See https://jupyterbook.org/customize/config.html#add-a-link-to-your-repository

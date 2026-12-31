@@ -31,9 +31,9 @@ In the context of inference, power and FPR are arguably the most important aspec
 - **Power** is the model's **sensitivity** to true effects, $P(reject | \beta \neq 0)$. It is defined in classical test theory as $ 1 - \beta $, where $\beta$ is the Type II error rate or "miss" rate. (This is NOT the same $\beta$ as in GLM!)
 - **FPR** is the model's likelihood of generating a falsely significant test of a parameter (or combination) if the true value is 0, $P(reject | \beta = 0)$, referred to as $\alpha$ in test theory. As we normally specify an acceptable $\alpha$ in an inferential test (e.g., P < 0.05), we'd like to know that a model's observed $\alpha$ is consistent with our assumptions.  This is equivalent to 1 - **specificity**. This is related to **coverage**, how likely it is that the true parameter value lies within the estimated confidence interval (or credible interval, in a Bayesian context). For example, we'd like to know that a 95% confidence interval actually covers the true parameter value 95% of the time.  
 
-Power is sensitive to the true **effect size** and sample size, and so are often simulated across a range of these. FPR shouldn't be sensitive to these, but some tests may perform differently with (e.g., small samples).  
+Power is sensitive to the true **effect size** and sample size, and so are often simulated across a range of these. FPR shouldn't be sensitive to these, but some tests may perform differently with, e.g., small samples.  
 
-Like bias and variance, power and FPR trade off. A liberal test will nearly always yield a significant result, but at a cost in high FPR. In the extreme, all tests are significant, and power = 1, FPR = 0.  A conservative test will rarely yield a significant result, but FPR will also be low. In the extreme, no tests are significant, and power = 0, FPR = 1.  These extreme points define the anchors of the **Receiver Operating Characteristic (ROC)** curve. The ROC curve describes the sensitivity and specificity at all possible threshold (cutoff) values for a positive result. In an ROC curve, a model with chance performance yields a straight line between the anchors. The better a model is at making accurate decisions (for whatever reason, e.g., with larger true effects), the more the curve will bend, yielding high power at low FPR.
+Like bias and variance, power and specificity (1 - FPR) trade off: power and FPR rise and fall together. A liberal test will nearly always yield a significant result, but at a cost in high FPR. In the extreme, all tests are significant, and power = 1, FPR = 1.  A conservative test will rarely yield a significant result, but FPR will also be low. In the extreme, no tests are significant, and power = 0, FPR = 0.  These extreme points define the anchors of the **Receiver Operating Characteristic (ROC)** curve. The ROC curve describes the sensitivity and specificity at all possible threshold (cutoff) values for a positive result. In an ROC curve, a model with chance performance yields a straight line between the anchors. The better a model is at making accurate decisions (for whatever reason, e.g., with larger true effects), the more the curve will bend, yielding high power at low FPR.
 
 ![ROC](images/roc_examples.png)
 
@@ -55,15 +55,15 @@ The basic steps involved in a parameter recovery study are as follows:
 - **Bias** is defined as the mean deviation between estimated and true model parameters, i.e.,
 
 $$
-bias_{\hat\beta} = \frac{1}{t} \sum_{i=1}^{t} (\hat\beta_i - \beta_{true,i})
+bias_{\hat\beta} = \frac{1}{T} \sum_{t=1}^{T} (\hat\beta_t - \beta_{true,t})
 $$
 
-for t iterations (usually 10,000 for publication-quality simulations). In each iteration, an independent sample (i.e., with all observations) is drawn from the generative model.
+for $T$ iterations (usually 10,000 for publication-quality simulations). In each iteration, an independent sample (i.e., with all observations) is drawn from the generative model.
 
-- **Variance** is defined as the squared deviation of model parameter estimates across iterations mean deviation between estimated and true model parameters, i.e.,
+- **Variance** is defined as the mean squared deviation of model parameter estimates from their average across iterations, i.e.,
 
 $$
-Var(\hat\beta) = \frac{1}{T} \sum_{t=1}^{T} (\hat\beta_{t} - \bar{\hat\beta_{t}})^2
+Var(\hat\beta) = \frac{1}{T} \sum_{t=1}^{T} (\hat\beta_{t} - \bar{\hat\beta})^2
 $$
 
 - **Power** is defined as $P(P_\beta < \alpha | \beta \neq 0)$, i.e.,

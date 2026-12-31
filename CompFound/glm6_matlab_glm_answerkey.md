@@ -18,7 +18,8 @@ e = y - X * bhat;
 
 [n, p] = size(X);
 
-var_bhat = e'*e ./ (n - p) * xtxi;
+sigma_sq = e'*e ./ (n - p);  % residual variance
+var_bhat = sigma_sq * xtxi;
 t = bhat ./ (diag(var_bhat) .^ .5);
 
 dfe = n - p;

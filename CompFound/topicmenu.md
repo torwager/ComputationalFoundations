@@ -61,7 +61,7 @@ Science is a life-long process of exploration and self-education.
 - Principles of probability and Bayes rule
 - Empirical Bayes
 - Bayesian regression
-- Hierarchical Bayesian inference (for sequential models) (Matthys/K. Stephan)
+- Hierarchical Bayesian inference (for sequential models) (Mathys/K. Stephan)
 
 ## Mediation and causal models
 - Principles of causal inference
