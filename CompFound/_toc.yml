@@ -27,6 +27,16 @@ parts:
   - caption: Multivariate statistics
     chapters:
       - file: svd.ipynb
+  - caption: "Linear maps: decoding, encoding, and reconstruction"
+    chapters:
+      - file: linmaps0_overview.md
+      - file: linmaps1_projection.md
+      - file: linmaps2_reconstruction.md
+      - file: linmaps3_haufe.md
+      - file: linmaps4_pca.md
+      - file: linmaps5_ridge_dual.md
+      - file: linmaps6_kernel_trick.md
+      - file: linmaps7_logit_lens.md
   - caption: Bayesian models
     chapters:
       - file: activeinference_smith.md
