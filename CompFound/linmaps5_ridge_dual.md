@@ -2,6 +2,13 @@
 
 So far $X$ has had more observations than predictors. In neuroimaging, genomics, and language modeling it is usually the other way around: $p \gg n$. Then $X^TX$ is singular and the OLS formula fails. This page shows how regression is rewritten in terms of $XX^T$ instead, what solution that produces, and how ridge regression connects the transpose to the pseudoinverse.
 
+:::{admonition} Ways to run this page's code
+:class: seealso
+- **In your browser, nothing to install:** open the [Python lab for this page](labs/linmaps5_ridge_dual_python.ipynb) and click the **⏻ power icon** at the top right. Run the cells from top to bottom.
+- **In the cloud:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/torwager/ComputationalFoundations/blob/main/CompFound/labs/linmaps5_ridge_dual_python.ipynb) · [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=torwager/ComputationalFoundations&file=CompFound/matlab_code/linmaps5_ridge_dual.m) (MATLAB Online needs a MathWorks account)
+- The **MATLAB** and **Python** tabs below show the same steps. They are static previews: the code runs in the lab or in MATLAB. The two languages draw different random numbers, so their printed values differ a little.
+:::
+
 ## Ridge regression
 
 Ridge regression (Hoerl & Kennard, 1970) adds a penalty on the size of the coefficients:
@@ -89,8 +96,11 @@ Compare the factor applied to each singular direction with the table on the [pro
 
 Heavily regularized ridge regression points in the direction of $X^Ty$, the univariate covariance map. Unregularized ridge is the pseudoinverse. The penalty $\lambda$ moves smoothly between level 1 and level 2 of the hierarchy. Directions with small singular values, where dividing by $s_i$ would amplify noise, are the ones pulled back toward the transpose first.
 
-## MATLAB example
+## Worked example
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(5);
 n = 20;  p = 100;                            % more predictors than observations
@@ -108,11 +118,40 @@ Output:
 ```text
 rank(X'X) = 20 of 100;  rank(XX') = 20 of 20
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+import numpy as np
+from numpy.linalg import norm, solve, pinv, svd, matrix_rank
+from scipy.linalg import null_space
+
+rng = np.random.default_rng(5)
+n, p = 20, 100                               # more predictors than observations
+
+X = rng.standard_normal((n, p))
+beta_true = np.zeros(p)
+beta_true[:5] = [3, -2, 2, 1, -1]
+y = X @ beta_true + 0.5 * rng.standard_normal(n)
+
+print(f"rank(X'X) = {matrix_rank(X.T @ X)} of {p};  rank(XX') = {matrix_rank(X @ X.T)} of {n}")
+```
+
+Output:
+
+```text
+rank(X'X) = 20 of 100;  rank(XX') = 20 of 20
+```
+:::
+::::
 
 To keep the algebra visible, this example has no intercept and does not center the data. See the note on centering below.
 
 Primal and dual ridge give identical coefficients:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 lambda = 5;
 
@@ -131,9 +170,35 @@ Output:
 ```text
 Largest difference between primal and dual coefficients: 3.1e-15
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+lam = 5
+
+b_primal = solve(X.T @ X + lam * np.eye(p), X.T @ y)   # solve a p x p system
+
+K        = X @ X.T                                     # n x n Gram matrix
+alpha    = solve(K + lam * np.eye(n), y)               # solve an n x n system
+b_dual   = X.T @ alpha
+
+assert norm(b_primal - b_dual) < 1e-8
+print(f"Largest difference between primal and dual coefficients: {np.max(np.abs(b_primal - b_dual)):.1e}")
+```
+
+Output:
+
+```text
+Largest difference between primal and dual coefficients: 2.4e-15
+```
+:::
+::::
 
 The minimum-norm solution:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 b_mn = X' * ((X * X') \ y);                  % lambda = 0, wide case
 assert(norm(b_mn - pinv(X) * y) < 1e-8)      % it is the pseudoinverse solution
@@ -151,9 +216,34 @@ Output:
 ```text
 norm of minimum-norm solution: 2.31;  of the other solution: 10.43
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+b_mn = X.T @ solve(X @ X.T, y)               # lambda = 0, wide case
+assert norm(b_mn - pinv(X) @ y) < 1e-8       # it is the pseudoinverse solution
+assert norm(X @ b_mn - y) < 1e-8             # it fits the training data exactly
+
+# Another exact solution: add anything from the null space of X
+N       = null_space(X)                      # p x (p - n) basis for the null space
+b_other = b_mn + N @ rng.standard_normal(p - n)
+assert norm(X @ b_other - y) < 1e-8          # fits just as well...
+print(f"norm of minimum-norm solution: {norm(b_mn):.2f};  of the other solution: {norm(b_other):.2f}")
+```
+
+Output:
+
+```text
+norm of minimum-norm solution: 1.86;  of the other solution: 9.94
+```
+:::
+::::
 
 The projectors:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 P_col = X * pinv(X);                         % n x n
 P_row = X' * ((X * X') \ X);                 % p x p
@@ -178,9 +268,41 @@ Row-space projector: 100 x 100, rank 20
 Part of b_other outside the row space: norm 10.17
 Tall case: hat matrix is 100 x 100 with rank 20
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+P_col = X @ pinv(X)                          # n x n
+P_row = X.T @ solve(X @ X.T, X)              # p x p
+
+assert norm(P_col - np.eye(n)) < 1e-8        # column-space projector is the identity
+assert norm(P_row @ P_row - P_row) < 1e-8    # row-space projector is a real projector
+print(f"Row-space projector: {P_row.shape[0]} x {P_row.shape[1]}, rank {matrix_rank(P_row)}")
+
+assert norm(P_row @ b_mn - b_mn) < 1e-8      # b_mn lies entirely in the row space
+print(f"Part of b_other outside the row space: norm {norm(b_other - P_row @ b_other):.2f}")
+
+# For comparison, a tall matrix: the roles swap
+Xt = rng.standard_normal((100, 20))
+assert norm(pinv(Xt) @ Xt - np.eye(20)) < 1e-8                 # row-space projector = I
+print(f"Tall case: hat matrix is 100 x 100 with rank {matrix_rank(Xt @ pinv(Xt))}")
+```
+
+Output:
+
+```text
+Row-space projector: 100 x 100, rank 20
+Part of b_other outside the row space: norm 9.76
+Tall case: hat matrix is 100 x 100 with rank 20
+```
+:::
+::::
 
 Ridge between the transpose and the pseudoinverse:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 [U, S, V] = svd(X, 'econ');
 s = diag(S);
@@ -209,6 +331,41 @@ Output:
   1e+08        0.9384             1.0000
 All identities on this page verified.
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+U, s, Vt = svd(X, full_matrices=False)
+V = Vt.T
+b_svd = V @ ((s / (s**2 + lam)) * (U.T @ y))
+assert norm(b_svd - b_primal) < 1e-8
+
+def cosine(a, b):
+    return (a @ b) / (norm(a) * norm(b))
+
+def ridge(lam):
+    return X.T @ solve(K + lam * np.eye(n), y)
+
+print("\n  lambda     cos(ridge, pinv)   cos(ridge, transpose)")
+for lam_i in [1e-6, 1, 10, 100, 1e4, 1e8]:
+    print(f"  {lam_i:<9.0e}  {cosine(ridge(lam_i), b_mn):8.4f}           {cosine(ridge(lam_i), X.T @ y):8.4f}")
+print("All identities on this page verified.")
+```
+
+Output:
+
+```text
+  lambda     cos(ridge, pinv)   cos(ridge, transpose)
+  1e-06        1.0000             0.9063
+  1e+00        1.0000             0.9085
+  1e+01        0.9988             0.9256
+  1e+02        0.9705             0.9808
+  1e+04        0.9078             1.0000
+  1e+08        0.9063             1.0000
+All identities on this page verified.
+```
+:::
+::::
 
 The ridge solution lines up with the pseudoinverse solution for small $\lambda$ and with $X^Ty$ for large $\lambda$. In this example the two end points are themselves fairly similar, because a random wide matrix has singular values of similar size. With strongly correlated predictors they differ much more.
 
@@ -229,7 +386,7 @@ In practice you center the columns of $X$ and center $y$, which fits an unpenali
 2. Time the primal and dual solutions for `n = 100` and `p = 5000` using `tic` and `toc`.
 3. Center the columns of `X` and confirm that `rank(X * X')` drops to `n - 1`.
 
-Script for this page: [linmaps5_ridge_dual.m](matlab_code/linmaps5_ridge_dual.m)
+Code for this page: MATLAB script [linmaps5_ridge_dual.m](matlab_code/linmaps5_ridge_dual.m) · Python lab [linmaps5_ridge_dual_python.ipynb](labs/linmaps5_ridge_dual_python.ipynb)
 
 ## References
 

@@ -2,6 +2,13 @@
 
 A multivariate decoding model assigns a weight to every predictor. It is tempting to read those weights as a map of where the signal is. This page explains why that fails, and how reverse regression ("level 3" on the [previous page](linmaps2_reconstruction.md)) gives a map that can be read that way.
 
+:::{admonition} Ways to run this page's code
+:class: seealso
+- **In your browser, nothing to install:** open the [Python lab for this page](labs/linmaps3_haufe_python.ipynb) and click the **⏻ power icon** at the top right. Run the cells from top to bottom.
+- **In the cloud:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/torwager/ComputationalFoundations/blob/main/CompFound/labs/linmaps3_haufe_python.ipynb) · [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=torwager/ComputationalFoundations&file=CompFound/matlab_code/linmaps3_haufe.m) (MATLAB Online needs a MathWorks account)
+- The **MATLAB** and **Python** tabs below show the same steps. They are static previews: the code runs in the lab or in MATLAB. The two languages draw different random numbers, so their printed values differ a little.
+:::
+
 ## Weights and patterns answer different questions
 
 There are two kinds of linear model relating predictors $X$ (for example, voxels or sensors) to an outcome $y$.
@@ -80,10 +87,13 @@ For OLS there is a second identity, $r_{s,j} = \text{corr}(x_j, y)/R$, where $R$
 
 So the two literatures arrived at the same advice. Do not interpret the weights alone. Look also at how each predictor relates to the model's output.
 
-## MATLAB example: a channel that carries no signal
+## Worked example: a channel that carries no signal
 
 The example follows the two-channel illustration in Haufe et al. (2014). There is a signal $s$ and a distractor $d$. Channel 1 measures both. Channel 2 measures only the distractor.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(3);
 n = 500;
@@ -109,9 +119,48 @@ Output:
 ```text
 Decoding weights:  channel 1 =  0.99, channel 2 = -0.98
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from numpy.linalg import norm, inv, pinv, lstsq
+
+rng = np.random.default_rng(13)
+n = 500
+s = rng.standard_normal(n)                  # signal we want to decode
+d = rng.standard_normal(n)                  # distractor, unrelated to the signal
+
+X = np.column_stack([s + d, d]) + 0.05 * rng.standard_normal((n, 2))
+                                            # channel 1: signal + distractor
+                                            # channel 2: distractor only
+y = s + 0.1 * rng.standard_normal(n)
+
+X = X + np.array([10, 20])                  # give the data nonzero means,
+y = y + 5                                   # as real data would have
+
+# Decoding model with an intercept
+X1   = np.column_stack([np.ones(n), X])
+b    = lstsq(X1, y, rcond=None)[0]
+bhat = b[1:]
+yhat = X1 @ b
+print(f"Decoding weights:  channel 1 = {bhat[0]:5.2f}, channel 2 = {bhat[1]:5.2f}")
+```
+
+Output:
+
+```text
+Decoding weights:  channel 1 =  1.00, channel 2 = -1.00
+```
+:::
+::::
 
 The best decoder subtracts channel 2 from channel 1. Channel 2 gets a weight near $-1$ even though it contains no signal at all. Its job is to cancel the distractor.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 % Haufe pattern: regress each channel on the centered fitted values
 yc = yhat - mean(yhat);
@@ -124,9 +173,29 @@ Output:
 ```text
 Encoding pattern:  channel 1 =  1.00, channel 2 = -0.01
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+# Haufe pattern: regress each channel on the centered fitted values
+yc = yhat - yhat.mean()
+A  = (X.T @ yc) / (yc @ yc)
+print(f"Encoding pattern:  channel 1 = {A[0]:5.2f}, channel 2 = {A[1]:5.2f}")
+```
+
+Output:
+
+```text
+Encoding pattern:  channel 1 =  0.99, channel 2 = -0.01
+```
+:::
+::::
 
 The pattern is near $[1, 0]$. It correctly shows that only channel 1 varies with the decoded signal.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 figure('Color', 'w');
 bar([bhat A]);
@@ -134,11 +203,33 @@ set(gca, 'XTickLabel', {'Channel 1 (signal + distractor)', 'Channel 2 (distracto
 legend({'Decoding weight', 'Encoding pattern (Haufe)'}, 'Location', 'southwest');
 ylabel('Value');  title('Weights are not patterns');
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+fig, ax = plt.subplots(figsize=(6.5, 4))
+pos, width = np.arange(2), 0.38
+ax.bar(pos - width / 2, bhat, width, label="Decoding weight")
+ax.bar(pos + width / 2, A, width, label="Encoding pattern (Haufe)")
+ax.axhline(0, color="k", lw=0.8)
+ax.set_xticks(pos)
+ax.set_xticklabels(["Channel 1 (signal + distractor)", "Channel 2 (distractor only)"])
+ax.set_ylabel("Value")
+ax.set_title("Weights are not patterns")
+ax.legend(loc="lower left")
+plt.tight_layout()
+plt.show()
+```
+:::
+::::
 
 ![Decoding weights and encoding patterns for the two-channel example](images/linmaps3_fig1.png)
 
 Now verify the equivalent forms:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 % Covariance form (Haufe et al., 2014)
 C = cov(X);
@@ -171,9 +262,48 @@ Output:
 Without centering: channel 1 =  1.97, channel 2 =  3.85
 Variance in X explained by the reconstruction: 0.34
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+# Covariance form (Haufe et al., 2014)
+C = np.cov(X, rowvar=False)
+assert norm(A - C @ bhat / (bhat @ C @ bhat)) < 1e-8
+
+# One predictor at a time: slope of x_j regressed on yhat
+A_uni = np.zeros(2)
+for j in range(2):
+    c = np.cov(X[:, j], yhat)
+    A_uni[j] = c[0, 1] / c[1, 1]
+assert norm(A - A_uni) < 1e-8
+
+# Pseudoinverse form
+assert norm(A - (pinv(yc[:, None]) @ X).ravel()) < 1e-8
+
+# Forgetting to center gives a different (wrong) answer
+A_origin = (X.T @ yhat) / (yhat @ yhat)
+print(f"Without centering: channel 1 = {A_origin[0]:5.2f}, channel 2 = {A_origin[1]:5.2f}")
+
+# Reconstruction: add the means of X back
+Xhat = X.mean(axis=0) + np.outer(yc, A)
+r2 = 1 - norm(X - Xhat, 'fro')**2 / norm(X - X.mean(axis=0), 'fro')**2
+print(f"Variance in X explained by the reconstruction: {r2:.2f}")
+```
+
+Output:
+
+```text
+Without centering: channel 1 =  1.95, channel 2 =  3.81
+Variance in X explained by the reconstruction: 0.36
+```
+:::
+::::
 
 The OLS simplification and the link to structure coefficients:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 Xc = X - mean(X);
 
@@ -194,9 +324,37 @@ Output:
 ```text
 Structure coefficients: channel 1 =  0.72, channel 2 = -0.01
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+Xc = X - X.mean(axis=0)
+
+# For OLS, X'yhat = X'y (after centering), so the pattern is proportional
+# to the univariate covariance between each channel and y
+assert norm(Xc.T @ yc - Xc.T @ (y - y.mean())) < 1e-6
+
+# Structure coefficients: corr(x_j, yhat)
+R   = np.corrcoef(np.column_stack([X, yhat, y]), rowvar=False)
+r_s = R[:2, 2]
+assert norm(r_s - A * yhat.std(ddof=1) / X.std(axis=0, ddof=1)) < 1e-8   # pattern in standardized units
+assert norm(r_s - R[:2, 3] / R[2, 3]) < 1e-8                             # = corr(x_j, y) / multiple R
+print(f"Structure coefficients: channel 1 = {r_s[0]:5.2f}, channel 2 = {r_s[1]:5.2f}")
+```
+
+Output:
+
+```text
+Structure coefficients: channel 1 =  0.73, channel 2 = -0.01
+```
+:::
+::::
 
 With several outcomes the matrix form is needed:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 Y2 = [s, d] + 0.1 * randn(n, 2);            % two outcomes: decode signal and distractor
 Y2 = Y2 - mean(Y2);
@@ -222,6 +380,39 @@ Patterns:
 
 All identities on this page verified.
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+Y2 = np.column_stack([s, d]) + 0.1 * rng.standard_normal((n, 2))   # two outcomes: decode signal and distractor
+Y2 = Y2 - Y2.mean(axis=0)
+B2 = lstsq(Xc, Y2, rcond=None)[0]           # p x q decoding weights
+Yh = Xc @ B2
+A2 = (Xc.T @ Yh) @ inv(Yh.T @ Yh)           # p x q patterns
+assert norm(A2 - C @ B2 @ inv(B2.T @ C @ B2)) < 1e-8
+np.set_printoptions(precision=4, suppress=True)
+print("Weights (rows = channels, columns = outcomes):")
+print(B2)
+print("\nPatterns:")
+print(A2)
+print("\nAll identities on this page verified.")
+```
+
+Output:
+
+```text
+Weights (rows = channels, columns = outcomes):
+[[ 0.9986  0.0096]
+ [-1.      0.9838]]
+
+Patterns:
+[[ 0.9918  1.008 ]
+ [-0.0097  1.0066]]
+
+All identities on this page verified.
+```
+:::
+::::
 
 The second column of the pattern matrix, for the decoded distractor, is near $[1, 1]$: the distractor is expressed in both channels. The second column of the weight matrix is near $[0, 1]$: reading it out needs only channel 2.
 
@@ -243,7 +434,7 @@ The second column of the pattern matrix, for the decoded distractor, is near $[1
 1. Increase the noise on channel 2 (for example to `0.5 * randn`). How do the weights change? How does the pattern change?
 2. Refit the decoder with ridge regression (see the [ridge page](linmaps5_ridge_dual.md)) and compare its Haufe pattern with the univariate covariance map `Xc' * (y - mean(y))`. How close to proportional are they?
 
-Script for this page: [linmaps3_haufe.m](matlab_code/linmaps3_haufe.m)
+Code for this page: MATLAB script [linmaps3_haufe.m](matlab_code/linmaps3_haufe.m) · Python lab [linmaps3_haufe_python.ipynb](labs/linmaps3_haufe_python.ipynb)
 
 ## References
 

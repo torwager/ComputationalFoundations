@@ -55,12 +55,26 @@ project:
       children:
         - file: linmaps0_overview.md
         - file: linmaps1_projection.md
+          children:
+            - file: labs/linmaps1_projection_python.ipynb
         - file: linmaps2_reconstruction.md
+          children:
+            - file: labs/linmaps2_reconstruction_python.ipynb
         - file: linmaps3_haufe.md
+          children:
+            - file: labs/linmaps3_haufe_python.ipynb
         - file: linmaps4_pca.md
+          children:
+            - file: labs/linmaps4_pca_python.ipynb
         - file: linmaps5_ridge_dual.md
+          children:
+            - file: labs/linmaps5_ridge_dual_python.ipynb
         - file: linmaps6_kernel_trick.md
+          children:
+            - file: labs/linmaps6_kernel_trick_python.ipynb
         - file: linmaps7_logit_lens.md
+          children:
+            - file: labs/linmaps7_logit_lens_python.ipynb
     - title: Bayesian models
       children:
         - file: activeinference_smith.md

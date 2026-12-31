@@ -2,6 +2,13 @@
 
 This page restates ordinary least squares (OLS) from the [GLM pages](glm1.md) with attention to one detail: which space each matrix lives in. That detail is what the rest of the series builds on.
 
+:::{admonition} Ways to run this page's code
+:class: seealso
+- **In your browser, nothing to install:** open the [Python lab for this page](labs/linmaps1_projection_python.ipynb) and click the **⏻ power icon** at the top right. Run the cells from top to bottom.
+- **In the cloud:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/torwager/ComputationalFoundations/blob/main/CompFound/labs/linmaps1_projection_python.ipynb) · [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=torwager/ComputationalFoundations&file=CompFound/matlab_code/linmaps1_projection.m) (MATLAB Online needs a MathWorks account)
+- The **MATLAB** and **Python** tabs below show the same steps. They are static previews: the code runs in the lab or in MATLAB. The two languages draw different random numbers, so their printed values differ a little.
+:::
+
 ## Two spaces
 
 The model is
@@ -32,6 +39,9 @@ For centered data, $X^TX = (n-1)\,\text{cov}(X)$. The two matrices share the sam
 
 The smaller Gram matrix is the invertible one. Here that is $X^TX$. When there are more predictors than observations the roles swap, which is the subject of the [ridge and dual form page](linmaps5_ridge_dual.md).
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(1);
 n = 50;  p = 3;
@@ -60,6 +70,42 @@ Output:
 rank(X'X) = 3 of 3
 rank(XX') = 3 of 50
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+import numpy as np
+from numpy.linalg import norm, solve, pinv, svd, qr, eigvalsh, matrix_rank
+
+rng = np.random.default_rng(1)
+n, p = 50, 3
+
+# Three correlated predictors, mean-centered
+X = rng.standard_normal((n, p)) @ np.array([[1, 0.6, 0], [0, 1, 0.4], [0, 0, 1]])
+X = X - X.mean(axis=0)
+y = X @ np.array([2, -1, 0.5]) + rng.standard_normal(n)
+y = y - y.mean()
+
+G_small = X.T @ X      # p x p: inner products between predictors
+G_big   = X @ X.T      # n x n: inner products between observations
+
+print(f"rank(X'X) = {matrix_rank(G_small)} of {p}")
+print(f"rank(XX') = {matrix_rank(G_big)} of {n}")
+
+# Same nonzero eigenvalues
+ev_small = np.sort(eigvalsh(G_small))[::-1]
+ev_big   = np.sort(eigvalsh(G_big))[::-1]
+assert norm(ev_small - ev_big[:p]) < 1e-8
+```
+
+Output:
+
+```text
+rank(X'X) = 3 of 3
+rank(XX') = 3 of 50
+```
+:::
+::::
 
 ## OLS and the hat matrix
 
@@ -76,6 +122,9 @@ $H$ is the **hat matrix**. It is the orthogonal projector onto the column space 
 
 A common slip is to call $H$ a projection onto the row space because it is $n \times n$. The size of a projector matches the space the subspace sits in, not the dimension of the subspace. The row space sits in $\mathbb{R}^p$, and when $X$ has full column rank the row space is all of $\mathbb{R}^p$, so its projector is just $I_p$.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 bhat = (X' * X) \ (X' * y);       % same result as inv(X'*X) * X' * y
 H    = X * ((X' * X) \ X');       % hat matrix
@@ -95,6 +144,30 @@ Output:
 ```text
 H is 50 x 50, rank 3, trace 3.00
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+bhat = solve(X.T @ X, X.T @ y)        # same result as inv(X.T @ X) @ X.T @ y
+H    = X @ solve(X.T @ X, X.T)        # hat matrix
+yhat = H @ y
+e    = y - yhat
+
+assert norm(yhat - X @ bhat) < 1e-10    # two routes to the fitted values
+assert norm(H @ H - H) < 1e-10          # idempotent
+assert norm(H - H.T) < 1e-10            # symmetric
+assert norm(X.T @ e) < 1e-10            # residuals orthogonal to predictors
+
+print(f"H is {H.shape[0]} x {H.shape[1]}, rank {matrix_rank(H)}, trace {np.trace(H):.2f}")
+```
+
+Output:
+
+```text
+H is 50 x 50, rank 3, trace 3.00
+```
+:::
+::::
 
 ## The transpose is not the inverse
 
@@ -110,6 +183,9 @@ The exception is when the predictors are orthonormal, $X^TX = I$. Then step 2 do
 
 $$X^TX = I \quad\Longrightarrow\quad (X^TX)^{-1}X^T = X^T$$
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 b_transpose = X' * y;             % "level 1": transpose in place of the inverse
 disp(table(bhat, b_transpose, 'VariableNames', {'OLS', 'Transpose'}))
@@ -128,8 +204,8 @@ assert(norm(Q' * y - (Q' * Q) \ (Q' * y)) < 1e-10)       % OLS on Q is just Q'y
 Output:
 
 ```text
-      <strong>OLS</strong>      <strong>Transpose</strong>
-    <strong>_______</strong>    <strong>_________</strong>
+      OLS      Transpose
+    _______    _________
 
      1.7663      66.502
     -1.0193     -18.614
@@ -137,6 +213,39 @@ Output:
 
 norm(T*T - T) = 5306.4  (zero for a true projector)
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+b_transpose = X.T @ y             # "level 1": transpose in place of the inverse
+print("       OLS   Transpose")
+for b_ols, b_t in zip(bhat, b_transpose):
+    print(f"{b_ols:10.4f}  {b_t:10.3f}")
+
+T = X @ X.T                       # candidate projector built from the transpose
+# norm(A, 2) is the largest singular value, which is what MATLAB's norm(A) returns
+print(f"\nnorm(T@T - T) = {norm(T @ T - T, 2):.1f}  (zero for a true projector)")
+assert norm((np.eye(n) - H) @ T @ y) < 1e-8      # T @ y does land in the column space
+
+# Orthonormalize the predictors: now the transpose IS the (pseudo)inverse
+Q, _ = qr(X)                      # Q has the same column space as X, and Q'Q = I
+assert norm(Q.T @ Q - np.eye(p)) < 1e-10
+assert norm(Q @ Q.T - H) < 1e-10                        # QQ' is the hat matrix
+assert norm(Q.T @ y - solve(Q.T @ Q, Q.T @ y)) < 1e-10  # OLS on Q is just Q'y
+```
+
+Output:
+
+```text
+       OLS   Transpose
+    2.2861      66.648
+   -0.7696      21.280
+    0.6371       6.738
+
+norm(T@T - T) = 5318.4  (zero for a true projector)
+```
+:::
+::::
 
 ## The pseudoinverse
 
@@ -166,6 +275,9 @@ The transpose and the pseudoinverse use the same directions $U$ and $V$. They di
 
 This is the most compact way to remember the difference: **the transpose applies the stretch a second time, and the pseudoinverse undoes it.**
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 Xplus = pinv(X);
 assert(norm(Xplus - (X' * X) \ X') < 1e-10)
@@ -184,6 +296,30 @@ Output:
 ```text
 All identities on this page verified.
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+Xplus = pinv(X)
+assert norm(Xplus - solve(X.T @ X, X.T)) < 1e-10
+assert norm(Xplus @ X - np.eye(p)) < 1e-10      # left inverse
+assert norm(X @ Xplus - H) < 1e-10              # but X @ pinv(X) is H, not I
+
+U, s, Vt = svd(X, full_matrices=False)          # numpy returns s as a vector and V transposed
+S, V = np.diag(s), Vt.T
+assert norm(X.T - V @ S @ U.T) < 1e-10          # transpose: multiply by s
+assert norm(Xplus - V @ solve(S, U.T)) < 1e-10  # pseudoinverse: divide by s
+assert norm(H - U @ U.T) < 1e-10                # hat matrix: singular values all 1
+print("All identities on this page verified.")
+```
+
+Output:
+
+```text
+All identities on this page verified.
+```
+:::
+::::
 
 ## Summary
 
@@ -198,4 +334,4 @@ All identities on this page verified.
 2. Make the predictors uncorrelated as well (for example with `X = Q * sqrt(n-1)`). What is the relation between the two sets of coefficients now?
 3. Show algebraically that $H$ and $I - H$ are both idempotent and that $H(I - H) = 0$.
 
-Script for this page: [linmaps1_projection.m](matlab_code/linmaps1_projection.m)
+Code for this page: MATLAB script [linmaps1_projection.m](matlab_code/linmaps1_projection.m) · Python lab [linmaps1_projection_python.ipynb](labs/linmaps1_projection_python.ipynb)

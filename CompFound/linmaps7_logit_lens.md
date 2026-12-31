@@ -4,6 +4,13 @@ Large language models turn words into vectors, transform those vectors through m
 
 The correspondence with regression drawn here is a teaching analogy. It is not how the original sources present these methods.
 
+:::{admonition} Ways to run this page's code
+:class: seealso
+- **In your browser, nothing to install:** open the [Python lab for this page](labs/linmaps7_logit_lens_python.ipynb) and click the **⏻ power icon** at the top right. Run the cells from top to bottom.
+- **In the cloud:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/torwager/ComputationalFoundations/blob/main/CompFound/labs/linmaps7_logit_lens_python.ipynb) · [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=torwager/ComputationalFoundations&file=CompFound/matlab_code/linmaps7_logit_lens.m) (MATLAB Online needs a MathWorks account)
+- The **MATLAB** and **Python** tabs below show the same steps. They are static previews: the code runs in the lab or in MATLAB. The two languages draw different random numbers, so their printed values differ a little.
+:::
+
 ## Embedding and unembedding
 
 A model such as GPT-2 has a vocabulary of $n_v$ tokens (about 50,000) and represents each one as a vector of $d$ numbers ($d = 768$ in the smallest GPT-2 and 1,600 in the largest). The **embedding matrix** $W$ is $n_v \times d$. Row $i$ is the vector for token $i$.
@@ -77,10 +84,13 @@ The language model itself is frozen. Only $A_\ell$ ($d \times d$) and $b_\ell$ (
 
 In the terms of this series, the tuned lens moves up the hierarchy. The logit lens uses a fixed backward map and assumes it fits everywhere. The tuned lens estimates a correction from data, in the same spirit as the Gram and covariance corrections that turn the transpose into the pseudoinverse and then into reverse regression.
 
-## MATLAB example 1: transpose decoding without orthogonality
+## Worked example 1: transpose decoding without orthogonality
 
 A toy vocabulary of 500 tokens embedded in 32 dimensions.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(8);
 nv = 500;  d = 32;                           % 500 tokens, 32 embedding dimensions
@@ -117,13 +127,64 @@ Round trip W*W' is 500 x 500 with rank 32
 Its largest eigenvalue is 22.5 (a projector would have 1)
 Proportion of tokens that decode to themselves: 1.000
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from numpy.linalg import pinv, lstsq, eigvalsh, matrix_rank
+from scipy.linalg import expm
 
-All 500 tokens survive a trip through 32 dimensions, because decoding needs only the largest logit to be correct. The winning probability is small here because these toy embeddings are short, so the logits differ only slightly. The ranking is what matters. Multiplying the hidden state by a constant would sharpen the probabilities without changing the winner.
+rng = np.random.default_rng(18)
+nv, d = 500, 32                              # 500 tokens, 32 embedding dimensions
+W  = rng.standard_normal((nv, d)) / np.sqrt(d)   # row i is the embedding of token i
 
-## MATLAB example 2: the three levels of unembedding
+def softmax(z):
+    z = z - z.max(axis=-1, keepdims=True)
+    return np.exp(z) / np.exp(z).sum(axis=-1, keepdims=True)
+
+# Embed one token and unembed it with the transpose
+token = 42
+x = np.zeros(nv)
+x[token] = 1                                 # one-hot vector
+h = W.T @ x                                  # embed: picks out row 42 of W
+logits = W @ h                               # unembed: one score per token
+decoded = np.argmax(logits)
+prob = softmax(logits)                       # probabilities over the vocabulary
+print(f"Token {token} decodes to token {decoded} (probability {prob[decoded]:.3f}; chance is {1 / nv:.3f})")
+
+# The round trip is nowhere near the identity...
+RT = W @ W.T                                 # nv x nv
+print(f"Round trip W@W' is {nv} x {nv} with rank {matrix_rank(RT)}")
+print(f"Its largest eigenvalue is {eigvalsh(RT).max():.1f} (a projector would have 1)")
+
+# ...yet every token decodes to itself
+dec = np.argmax(RT, axis=1)
+print(f"Proportion of tokens that decode to themselves: {np.mean(dec == np.arange(nv)):.3f}")
+assert np.all(dec == np.arange(nv))
+```
+
+Output:
+
+```text
+Token 42 decodes to token 42 (probability 0.005; chance is 0.002)
+Round trip W@W' is 500 x 500 with rank 32
+Its largest eigenvalue is 24.8 (a projector would have 1)
+Proportion of tokens that decode to themselves: 1.000
+```
+:::
+::::
+
+All 500 tokens survive a trip through 32 dimensions, because decoding needs only the largest logit to be correct. (This is typical but not guaranteed: with some random draws, one or two tokens whose embeddings happen to be unusually short lose to a longer neighbor.) The winning probability is small here because these toy embeddings are short, so the logits differ only slightly. The ranking is what matters. Multiplying the hidden state by a constant would sharpen the probabilities without changing the winner.
+
+## Worked example 2: the three levels of unembedding
 
 Now make the embeddings less well behaved, with unequal scales across dimensions and a shared common component, and decode noisy hidden states.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 scales = linspace(3, 0.3, d);                            % unequal variance across dimensions
 common = 1.5 * randn(1, d) / sqrt(d);                    % a direction shared by all tokens
@@ -160,13 +221,58 @@ Output:
    0.6     0.750       0.970           0.994
    1.0     0.676       0.766           0.950
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+scales = np.linspace(3, 0.3, d)                          # unequal variance across dimensions
+common = 1.5 * rng.standard_normal(d) / np.sqrt(d)       # a direction shared by all tokens
+Wa = rng.standard_normal((nv, d)) * scales / np.sqrt(d) + common
+
+def acc(dd):
+    return np.mean(dd == np.arange(nv))
+
+print("\n  noise   transpose   pseudoinverse   regression")
+for noise in [0, 0.3, 0.6, 1.0]:
+    Hn = Wa + noise * rng.standard_normal((nv, d)) / np.sqrt(d)   # one noisy hidden state per token
+
+    # Level 1: transpose (what the model and the logit lens do)
+    d1 = np.argmax(Hn @ Wa.T, axis=1)
+
+    # Level 2: pseudoinverse of the embedding map
+    d2 = np.argmax(Hn @ pinv(Wa), axis=1)
+
+    # Level 3: regress one-hot token identity on hidden states from training data
+    reps = 20
+    Htr  = np.tile(Wa, (reps, 1)) + noise * rng.standard_normal((reps * nv, d)) / np.sqrt(d)
+    Ytr  = np.tile(np.eye(nv), (reps, 1))
+    Bdec = lstsq(np.column_stack([np.ones(reps * nv), Htr]), Ytr, rcond=None)[0]   # (d+1) x nv decoder
+    d3   = np.argmax(np.column_stack([np.ones(nv), Hn]) @ Bdec, axis=1)
+
+    print(f"  {noise:4.1f}    {acc(d1):6.3f}      {acc(d2):6.3f}          {acc(d3):6.3f}")
+```
+
+Output:
+
+```text
+  noise   transpose   pseudoinverse   regression
+   0.0     0.866       1.000           1.000
+   0.3     0.842       0.998           1.000
+   0.6     0.828       0.968           0.992
+   1.0     0.782       0.786           0.948
+```
+:::
+::::
 
 With poorly conditioned embeddings the transpose makes errors even without noise, because tokens with long embedding vectors win too often. The pseudoinverse removes that bias. The data-driven decoder is the most robust to noise, because it uses the statistics of the hidden states.
 
-## MATLAB example 3: a toy logit lens and tuned lens
+## Worked example 3: a toy logit lens and tuned lens
 
 This simulation builds a stand-in for a network's hidden states. It is not a language model. At each of six layers, the hidden state is a mixture of the input token's embedding and the output token's embedding, with the output gaining weight in later layers. Earlier layers are also rotated and shifted relative to the final layer, to imitate a change of basis.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(9);
 nv = 200;  d = 24;  L = 6;  ns = 2000;       % ns = number of simulated sequences
@@ -187,9 +293,37 @@ end
 
 [~, final_pred] = max(H{L} * W', [], 2);     % the model's actual output
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+rng = np.random.default_rng(9)
+nv, d, L, ns = 200, 24, 6, 2000              # ns = number of simulated sequences
+W  = rng.standard_normal((nv, d)) / np.sqrt(d)
+
+t_in  = rng.integers(nv, size=ns)            # input token for each sequence
+t_out = rng.integers(nv, size=ns)            # token the "model" will output
+
+G = rng.standard_normal((d, d))
+G = (G - G.T) / 2                            # generator for a rotation
+mix = np.linspace(0.15, 1, L)                # how much of the output is present by layer
+
+H = []
+for l in range(1, L + 1):
+    R  = expm(1.2 * (1 - l / L) * G)         # rotation; the identity at the final layer
+    Hl = 4 * (mix[l - 1] * W[t_out] + (1 - mix[l - 1]) * W[t_in])
+    H.append(Hl @ R.T + 0.3 * rng.standard_normal((ns, d)) / np.sqrt(d) + 0.5 * (1 - l / L))
+
+final_pred = np.argmax(H[-1] @ W.T, axis=1)  # the model's actual output
+```
+:::
+::::
 
 The logit lens unembeds each layer directly. The tuned lens first applies an affine translator. Here the translator is fit by least squares to predict the final-layer hidden state. This is a simplification: the real tuned lens trains its translators to match the final output distribution.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 train = 1:1000;  test = 1001:2000;
 acc_logit = zeros(L, 1);  acc_tuned = zeros(L, 1);
@@ -223,8 +357,8 @@ disp('All checks on this page passed.')
 Output:
 
 ```text
-    <strong>Layer</strong>    <strong>LogitLens</strong>    <strong>TunedLens</strong>
-    <strong>_____</strong>    <strong>_________</strong>    <strong>_________</strong>
+    Layer    LogitLens    TunedLens
+    _____    _________    _________
 
       1        0.003        0.011
       2        0.001        0.059
@@ -235,6 +369,61 @@ Output:
 
 All checks on this page passed.
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+train = np.arange(1000)
+test  = np.arange(1000, 2000)
+acc_logit = np.zeros(L)
+acc_tuned = np.zeros(L)
+
+for l in range(L):
+    # Logit lens: unembed layer l directly
+    pred_logit = np.argmax(H[l][test] @ W.T, axis=1)
+
+    # Tuned lens: affine translator into the final layer's basis, then unembed
+    T  = lstsq(np.column_stack([np.ones(len(train)), H[l][train]]), H[-1][train], rcond=None)[0]   # (d+1) x d
+    Ht = np.column_stack([np.ones(len(test)), H[l][test]]) @ T
+    pred_tuned = np.argmax(Ht @ W.T, axis=1)
+
+    acc_logit[l] = np.mean(pred_logit == final_pred[test])
+    acc_tuned[l] = np.mean(pred_tuned == final_pred[test])
+
+print("Layer   LogitLens   TunedLens")
+for l in range(L):
+    print(f"{l + 1:5d}   {acc_logit[l]:9.3f}   {acc_tuned[l]:9.3f}")
+
+layers = np.arange(1, L + 1)
+fig, ax = plt.subplots(figsize=(6.5, 4))
+ax.plot(layers, acc_logit, "o-", lw=2, label="Logit lens")
+ax.plot(layers, acc_tuned, "s-", lw=2, label="Tuned lens (least-squares translator)")
+ax.set_xlabel("Layer")
+ax.set_ylabel("Agreement with final output")
+ax.set_title("Toy example: decoding intermediate layers")
+ax.legend(loc="upper left")
+plt.tight_layout()
+plt.show()
+
+assert acc_logit[-1] == 1                        # at the final layer the lens is the model
+assert np.all(acc_tuned[:-1] >= acc_logit[:-1])
+print("All checks on this page passed.")
+```
+
+Output:
+
+```text
+Layer   LogitLens   TunedLens
+    1       0.004       0.008
+    2       0.001       0.032
+    3       0.003       0.428
+    4       0.057       0.916
+    5       0.933       0.998
+    6       1.000       1.000
+All checks on this page passed.
+```
+:::
+::::
 
 ![Toy logit lens and tuned lens: agreement with the final output by layer](images/linmaps7_fig1.png)
 
@@ -259,7 +448,7 @@ In the middle layers the output token is already partly present, but in a rotate
 2. In example 3, set the rotation strength (the `1.2`) to zero. What happens to the gap between the two lenses, and why?
 3. In example 3, replace the transpose unembedding `W'` with `pinv(W)` for both lenses. Does it change the results? Explain using $W^TW$.
 
-Script for this page: [linmaps7_logit_lens.m](matlab_code/linmaps7_logit_lens.m)
+Code for this page: MATLAB script [linmaps7_logit_lens.m](matlab_code/linmaps7_logit_lens.m) · Python lab [linmaps7_logit_lens_python.ipynb](labs/linmaps7_logit_lens_python.ipynb)
 
 ## References
 

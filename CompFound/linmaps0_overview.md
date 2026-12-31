@@ -32,7 +32,7 @@ Almost everything in the series is one of these three levels in a different sett
 6. [The kernel trick](linmaps6_kernel_trick.md). Kernel ridge regression and its relation to support vector machines.
 7. [The logit lens and the tuned lens](linmaps7_logit_lens.md). The same ideas inside a transformer language model.
 
-Each page has the equations, a short MATLAB example on simulated data, and a downloadable script. Every identity stated in the text is checked numerically with an `assert` in the code, so the scripts double as tests.
+Each page has the equations and a short example on simulated data, shown side by side in MATLAB and in Python. The MATLAB code is also a downloadable script. The Python code is also a lab notebook that runs in your browser: open the lab listed under the page in the sidebar and click the power icon at the top right. Every identity stated in the text is checked numerically with an `assert` in the code, so the scripts double as tests.
 
 ## Notation
 

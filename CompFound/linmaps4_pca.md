@@ -2,6 +2,13 @@
 
 Principal component analysis (PCA) is the case where the transpose really is the inverse. The basis is orthonormal by construction, so levels 1 and 2 of the [reconstruction hierarchy](linmaps2_reconstruction.md) coincide. That makes PCA the cleanest example of "encode, then decode with the same weights."
 
+:::{admonition} Ways to run this page's code
+:class: seealso
+- **In your browser, nothing to install:** open the [Python lab for this page](labs/linmaps4_pca_python.ipynb) and click the **⏻ power icon** at the top right. Run the cells from top to bottom.
+- **In the cloud:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/torwager/ComputationalFoundations/blob/main/CompFound/labs/linmaps4_pca_python.ipynb) · [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=torwager/ComputationalFoundations&file=CompFound/matlab_code/linmaps4_pca.m) (MATLAB Online needs a MathWorks account)
+- The **MATLAB** and **Python** tabs below show the same steps. They are static previews: the code runs in the lab or in MATLAB. The two languages draw different random numbers, so their printed values differ a little.
+:::
+
 ## Encode and decode
 
 Take centered data $X$ ($n \times p$) with singular value decomposition $X = USV^T$ (see the [SVD page](svd.ipynb)). The columns of $V$ are the principal directions. They are the eigenvectors of $X^TX$, and therefore of $\text{cov}(X)$. Keep the first $k$ and call them $V_k$ ($p \times k$).
@@ -57,8 +64,11 @@ The best $W$ has orthonormal columns spanning the same subspace as $V_k$. The ne
 
 This is the sense in which a tied-weights model "wants" its weights to be orthonormal. When it is free to learn them for reconstruction, it makes the transpose a correct inverse. When the weights are trained for some other purpose, as in a language model, there is no such guarantee. See the [logit lens page](linmaps7_logit_lens.md).
 
-## MATLAB example
+## Worked example
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(4);
 n = 300;  p = 8;  k = 2;
@@ -87,9 +97,49 @@ Output:
 ```text
 norm(Vk*Vk' - I) = 1.00  (not the identity: rank 2 of 8)
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+import numpy as np
+from numpy.linalg import norm, solve, pinv, svd, eigh, matrix_rank
+from scipy.linalg import orth, subspace_angles
+
+rng = np.random.default_rng(14)
+n, p, k = 300, 8, 2
+
+# Data with two strong latent dimensions plus noise
+Z_true = rng.standard_normal((n, k)) * np.array([3, 2])
+X = Z_true @ rng.standard_normal((k, p)) + 0.3 * rng.standard_normal((n, p))
+X = X - X.mean(axis=0)
+
+U, s, Vt = svd(X, full_matrices=False)
+V  = Vt.T
+Vk = V[:, :k]
+
+scores = X @ Vk               # encode: n x k
+Xhat   = scores @ Vk.T        # decode with the transpose
+P      = Vk @ Vk.T            # p x p projector onto the principal subspace
+
+assert norm(Vk.T @ Vk - np.eye(k)) < 1e-10   # orthonormal columns
+assert norm(pinv(Vk) - Vk.T) < 1e-10         # transpose = pseudoinverse
+assert norm(P @ P - P) < 1e-10               # idempotent
+print(f"norm(Vk@Vk' - I) = {norm(P - np.eye(p), 2):.2f}  (not the identity: rank {matrix_rank(P)} of {p})")
+```
+
+Output:
+
+```text
+norm(Vk@Vk' - I) = 1.00  (not the identity: rank 2 of 8)
+```
+:::
+::::
 
 Eckart–Young, and the link to the covariance matrix:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 s = diag(S);
 err_pca = norm(X - Xhat, 'fro')^2;
@@ -114,9 +164,40 @@ Output:
 Variance explained by 2 components: 0.993
 Reconstruction error: PCA basis 160.3, random orthonormal basis 21075.0
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+err_pca = norm(X - Xhat, 'fro')**2
+assert abs(err_pca - np.sum(s[k:]**2)) < 1e-6
+print(f"Variance explained by {k} components: {1 - err_pca / norm(X, 'fro')**2:.3f}")
+
+# Principal directions are eigenvectors of cov(X); eigenvalues are s^2/(n-1)
+evals, Vc = eigh(np.cov(X, rowvar=False))
+order = np.argsort(evals)[::-1]
+assert norm(evals[order] - s**2 / (n - 1)) < 1e-8
+assert subspace_angles(Vc[:, order[:k]], Vk).max() < 1e-6
+
+# Any other orthonormal basis is a valid projector but reconstructs worse
+Qr = orth(rng.standard_normal((p, k)))
+err_rand = norm(X - X @ (Qr @ Qr.T), 'fro')**2
+print(f"Reconstruction error: PCA basis {err_pca:.1f}, random orthonormal basis {err_rand:.1f}")
+```
+
+Output:
+
+```text
+Variance explained by 2 components: 0.997
+Reconstruction error: PCA basis 159.7, random orthonormal basis 41064.4
+```
+:::
+::::
 
 A non-orthonormal basis for the same subspace:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 Bn = Vk * [2 1; 0 0.5];                      % same subspace, columns not orthonormal
 P1 = Bn * Bn';                               % level 1: transpose
@@ -131,9 +212,31 @@ Output:
 ```text
 Level 1: norm(P1*P1 - P1) = 20.47  (not a projector)
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+Bn = Vk @ np.array([[2, 1], [0, 0.5]])       # same subspace, columns not orthonormal
+P1 = Bn @ Bn.T                               # level 1: transpose
+P2 = Bn @ solve(Bn.T @ Bn, Bn.T)             # level 2: with the Gram correction
+
+print(f"Level 1: norm(P1@P1 - P1) = {norm(P1 @ P1 - P1, 2):.2f}  (not a projector)")
+assert norm(P2 - P) < 1e-10                  # level 2 recovers the PCA projector
+```
+
+Output:
+
+```text
+Level 1: norm(P1@P1 - P1) = 20.47  (not a projector)
+```
+:::
+::::
 
 A tied-weights linear autoencoder trained by gradient descent finds the PCA subspace:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 W  = 0.1 * randn(p, k);                      % small random starting weights
 lr = 1e-4;
@@ -157,6 +260,34 @@ Angle between autoencoder and PCA subspaces: 0.0000 radians
 norm(W'W - I) = 0.0000  (the learned weights are orthonormal)
 All identities on this page verified.
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+W  = 0.1 * rng.standard_normal((p, k))       # small random starting weights
+lr = 1e-4
+for it in range(5000):
+    E    = X - X @ (W @ W.T)                 # reconstruction error
+    grad = -2 * (X.T @ E @ W + E.T @ X @ W)  # gradient of norm(E, 'fro')**2 w.r.t. W
+    W    = W - lr * grad / n
+
+angle = subspace_angles(W, Vk).max()
+print(f"Angle between autoencoder and PCA subspaces: {angle:.4f} radians")
+print(f"norm(W'W - I) = {norm(W.T @ W - np.eye(k), 2):.4f}  (the learned weights are orthonormal)")
+assert angle < 1e-3
+assert abs(norm(X - X @ (W @ W.T), 'fro')**2 - err_pca) < 1e-3 * err_pca
+print("All identities on this page verified.")
+```
+
+Output:
+
+```text
+Angle between autoencoder and PCA subspaces: 0.0000 radians
+norm(W'W - I) = 0.0000  (the learned weights are orthonormal)
+All identities on this page verified.
+```
+:::
+::::
 
 ## Summary
 
@@ -170,7 +301,7 @@ All identities on this page verified.
 1. PCA scores are uncorrelated. Verify that `cov(scores)` is diagonal, and that `cov(X * Bn)` is not.
 2. Compare PCA reconstruction with the Haufe-style reconstruction from the [reconstruction page](linmaps2_reconstruction.md), using `Vk` as the weights `B`. Are they the same here? Explain using the formula $A = \text{cov}(X)B(B^T\text{cov}(X)B)^{-1}$ and the fact that the columns of $V_k$ are eigenvectors of $\text{cov}(X)$.
 
-Script for this page: [linmaps4_pca.m](matlab_code/linmaps4_pca.m)
+Code for this page: MATLAB script [linmaps4_pca.m](matlab_code/linmaps4_pca.m) · Python lab [linmaps4_pca_python.ipynb](labs/linmaps4_pca_python.ipynb)
 
 ## References
 

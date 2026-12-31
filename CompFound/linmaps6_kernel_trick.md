@@ -2,6 +2,13 @@
 
 The [dual form](linmaps5_ridge_dual.md) of ridge regression was introduced as a computational shortcut for $p \gg n$. It has a second, more important consequence. In the dual form, the data appear only through inner products between observations. Replacing that inner product with another function turns a linear model into a nonlinear one at no extra cost. This is the **kernel trick**.
 
+:::{admonition} Ways to run this page's code
+:class: seealso
+- **In your browser, nothing to install:** open the [Python lab for this page](labs/linmaps6_kernel_trick_python.ipynb) and click the **⏻ power icon** at the top right. Run the cells from top to bottom.
+- **In the cloud:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/torwager/ComputationalFoundations/blob/main/CompFound/labs/linmaps6_kernel_trick_python.ipynb) · [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=torwager/ComputationalFoundations&file=CompFound/matlab_code/linmaps6_kernel_trick.m) (MATLAB Online needs a MathWorks account)
+- The **MATLAB** and **Python** tabs below show the same steps. They are static previews: the code runs in the lab or in MATLAB. The two languages draw different random numbers, so their printed values differ a little.
+:::
+
 ## Prediction uses only inner products
 
 Recall the dual form of ridge regression, with $K = XX^T$:
@@ -84,10 +91,13 @@ A linear SVM with $n < p$ is the case $K = XX^T$.
 
 Kernel ridge regression has another close relative. Its predictions equal the posterior mean of Gaussian process regression with the same kernel, with $\lambda$ as the noise variance.
 
-## MATLAB example
+## Worked example
 
 Linear kernel: predictions on new data match ordinary ridge regression.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(6);
 n = 30;  p = 200;  m = 10;                   % m = number of new (test) observations
@@ -116,9 +126,49 @@ Output:
 ```text
 K is 30 x 30, K* is 10 x 30
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from numpy.linalg import norm, solve
+
+rng = np.random.default_rng(6)
+n, p, m = 30, 200, 10                        # m = number of new (test) observations
+
+X  = rng.standard_normal((n, p))             # training data
+Xs = rng.standard_normal((m, p))             # test data ("X star")
+y  = X[:, 0] - X[:, 1] + 0.3 * rng.standard_normal(n)
+lam = 2
+
+K  = X  @ X.T                                # n x n: training vs training
+Ks = Xs @ X.T                                # m x n: test vs training
+
+alpha  = solve(K + lam * np.eye(n), y)       # fit
+yhat   = K  @ alpha                          # fitted values, training data
+yhat_s = Ks @ alpha                          # predictions, test data
+
+# Same predictions as primal ridge regression
+b = solve(X.T @ X + lam * np.eye(p), X.T @ y)
+assert norm(yhat_s - Xs @ b) < 1e-8
+assert norm(yhat - X @ b) < 1e-8
+print(f"K is {K.shape[0]} x {K.shape[1]}, K* is {Ks.shape[0]} x {Ks.shape[1]}")
+```
+
+Output:
+
+```text
+K is 30 x 30, K* is 10 x 30
+```
+:::
+::::
 
 A kernel is an inner product in a feature space:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 x = [1; 2];  z = [3; 1];
 phi = @(v) [v(1)^2; sqrt(2) * v(1) * v(2); v(2)^2];    % explicit quadratic features
@@ -131,9 +181,33 @@ Output:
 ```text
 k(x,z) = (x'z)^2 = 25;  <phi(x), phi(z)> = 25
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+x = np.array([1.0, 2.0])
+z = np.array([3.0, 1.0])
+
+def phi(v):
+    return np.array([v[0]**2, np.sqrt(2) * v[0] * v[1], v[1]**2])   # explicit quadratic features
+
+assert abs((x @ z)**2 - phi(x) @ phi(z)) < 1e-12
+print(f"k(x,z) = (x'z)^2 = {(x @ z)**2:g};  <phi(x), phi(z)> = {phi(x) @ phi(z):g}")
+```
+
+Output:
+
+```text
+k(x,z) = (x'z)^2 = 25;  <phi(x), phi(z)> = 25
+```
+:::
+::::
 
 A Gaussian kernel fits a nonlinear function with the same equations:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 n  = 60;
 x  = sort(6 * rand(n, 1) - 3);               % one predictor
@@ -168,11 +242,58 @@ Output:
 ```text
 Test MSE against the true function: linear 0.444, Gaussian kernel 0.006
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+n  = 60
+x  = np.sort(6 * rng.random(n) - 3)          # one predictor
+y  = np.sin(2 * x) + 0.2 * rng.standard_normal(n)   # nonlinear relationship
+xs = np.linspace(-3, 3, 200)                 # test points
+
+def rbf(a, b, sigma):
+    return np.exp(-(a[:, None] - b[None, :])**2 / (2 * sigma**2))
+
+sigma, lam = 0.5, 0.1
+
+K      = rbf(x, x, sigma)                    # n x n
+Ks     = rbf(xs, x, sigma)                   # m x n
+alpha  = solve(K + lam * np.eye(n), y)
+f_kern = Ks @ alpha
+
+f_lin  = xs * (x @ y) / (x @ x)              # linear fit, for comparison
+truth  = np.sin(2 * xs)
+print(f"Test MSE against the true function: linear {np.mean((f_lin - truth)**2):.3f}, "
+      f"Gaussian kernel {np.mean((f_kern - truth)**2):.3f}")
+
+fig, ax = plt.subplots(figsize=(7, 4.2))
+ax.plot(x, y, "k.", ms=8, label="Data")
+ax.plot(xs, truth, "k--", lw=1, label="True function")
+ax.plot(xs, f_lin, lw=2, label="Linear ridge")
+ax.plot(xs, f_kern, lw=2, label="Gaussian kernel ridge")
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.set_title("Kernel ridge regression")
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=4, frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+Output:
+
+```text
+Test MSE against the true function: linear 0.438, Gaussian kernel 0.012
+```
+:::
+::::
 
 ![Kernel ridge regression with a Gaussian kernel fits a nonlinear function](images/linmaps6_fig1.png)
 
-A linear SVM has the same form, with sparse dual coefficients. This block needs the Statistics and Machine Learning Toolbox.
+A linear SVM has the same form, with sparse dual coefficients. The MATLAB version needs the Statistics and Machine Learning Toolbox; the Python version uses scikit-learn.
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(7);
 n = 100;
@@ -195,6 +316,37 @@ Output:
 5 of 100 observations are support vectors
 All identities on this page verified.
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+from sklearn.svm import SVC
+
+rng = np.random.default_rng(7)
+n = 100
+Xsvm = np.vstack([rng.standard_normal((n // 2, 2)) + 1.5,
+                  rng.standard_normal((n // 2, 2)) - 1.5])     # two classes
+lab  = np.concatenate([np.ones(n // 2), -np.ones(n // 2)])
+
+mdl = SVC(kernel="linear", C=1.0).fit(Xsvm, lab)
+sv  = mdl.support_                           # row indices of the support vectors
+
+# The weight vector is a combination of the support vectors only.
+# dual_coef_ holds alpha_i * y_i for each support vector.
+w = Xsvm[sv].T @ mdl.dual_coef_.ravel()
+assert norm(w - mdl.coef_.ravel()) < 1e-8
+print(f"{len(sv)} of {n} observations are support vectors")
+print("All identities on this page verified.")
+```
+
+Output:
+
+```text
+8 of 100 observations are support vectors
+All identities on this page verified.
+```
+:::
+::::
 
 ## Practical notes
 
@@ -215,7 +367,7 @@ All identities on this page verified.
 1. Change `sigma` to 0.05 and to 5 in the Gaussian kernel example. Describe what happens to the fit, and relate it to the bias–variance tradeoff.
 2. Implement kernel ridge regression with the quadratic kernel $(x^Tz)^2$ and confirm that it gives the same predictions as primal ridge regression on the explicit features $\phi(x)$.
 
-Script for this page: [linmaps6_kernel_trick.m](matlab_code/linmaps6_kernel_trick.m)
+Code for this page: MATLAB script [linmaps6_kernel_trick.m](matlab_code/linmaps6_kernel_trick.m) · Python lab [linmaps6_kernel_trick_python.ipynb](labs/linmaps6_kernel_trick_python.ipynb)
 
 ## References
 

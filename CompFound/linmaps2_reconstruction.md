@@ -2,6 +2,13 @@
 
 A decoding model reads an outcome out of many predictors, for example a pain rating out of a brain image. This page asks the reverse question: given the model's output, what can we say about the predictors? The answer comes in three levels, and the same three levels reappear in every later page.
 
+:::{admonition} Ways to run this page's code
+:class: seealso
+- **In your browser, nothing to install:** open the [Python lab for this page](labs/linmaps2_reconstruction_python.ipynb) and click the **⏻ power icon** at the top right. Run the cells from top to bottom.
+- **In the cloud:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/torwager/ComputationalFoundations/blob/main/CompFound/labs/linmaps2_reconstruction_python.ipynb) · [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=torwager/ComputationalFoundations&file=CompFound/matlab_code/linmaps2_reconstruction.m) (MATLAB Online needs a MathWorks account)
+- The **MATLAB** and **Python** tabs below show the same steps. They are static previews: the code runs in the lab or in MATLAB. The two languages draw different random numbers, so their printed values differ a little.
+:::
+
 ## Setup
 
 Take centered predictors $X$ ($n \times p$) and any fixed set of decoding weights $B$ ($p \times q$). The weights might come from regression, from a classifier, or from anywhere else. The model output is
@@ -69,8 +76,11 @@ Two properties are worth knowing:
 
 Each level needs more information than the last and is exact under weaker conditions.
 
-## MATLAB example
+## Worked example
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 rng(2);
 n = 200;  p = 6;  q = 2;
@@ -107,11 +117,61 @@ Reconstruction error (proportion of variance in X not recovered)
   Level 2, pseudoinverse:         0.868
   Level 3, reverse regression:    0.542
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+import numpy as np
+from numpy.linalg import norm, inv, pinv
+from scipy.linalg import orth, sqrtm
+
+rng = np.random.default_rng(2)
+n, p, q = 200, 6, 2
+
+# Correlated predictors with unequal variances
+X = rng.standard_normal((n, p)) @ rng.standard_normal((p, p))
+X = X - X.mean(axis=0)
+
+B    = rng.standard_normal((p, q))   # arbitrary decoding weights (not orthonormal)
+Yhat = X @ B                         # model output
+
+# Level 1: transpose
+X1 = Yhat @ B.T
+
+# Level 2: pseudoinverse of the forward map
+X2 = Yhat @ pinv(B)                  # = Yhat @ inv(B.T @ B) @ B.T
+
+# Level 3: reverse regression (Haufe patterns)
+A  = (X.T @ Yhat) @ inv(Yhat.T @ Yhat)
+X3 = Yhat @ A.T
+
+def relerr(Xr):
+    return norm(X - Xr, 'fro')**2 / norm(X, 'fro')**2
+
+print("Reconstruction error (proportion of variance in X not recovered)")
+print(f"  Level 1, transpose:          {relerr(X1):8.3f}")
+print(f"  Level 2, pseudoinverse:      {relerr(X2):8.3f}")
+print(f"  Level 3, reverse regression: {relerr(X3):8.3f}")
+```
+
+Output:
+
+```text
+Reconstruction error (proportion of variance in X not recovered)
+  Level 1, transpose:            20.491
+  Level 2, pseudoinverse:         0.609
+  Level 3, reverse regression:    0.451
+```
+:::
+::::
 
 Level 1 can have an error far above 1, because the transpose applies the wrong scale. With $q = 2$ outcomes and $p = 6$ predictors, even level 3 cannot recover everything.
 
 Now check the properties claimed above:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 % Levels 2 and 3 are consistent with the forward model; level 1 is not
 assert(norm(X2 * B - Yhat) < 1e-8)
@@ -135,9 +195,40 @@ Output:
 ```text
 Level 1 fed back through the model misses Yhat by 1524.9
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+# Levels 2 and 3 are consistent with the forward model; level 1 is not
+assert norm(X2 @ B - Yhat) < 1e-8
+assert norm(X3 @ B - Yhat) < 1e-8
+print(f"Level 1 fed back through the model misses Yhat by {norm(X1 @ B - Yhat, 2):.1f}")
+
+# B'A = I
+assert norm(B.T @ A - np.eye(q)) < 1e-10
+
+# The covariance form of A
+C = np.cov(X, rowvar=False)
+assert norm(A - C @ B @ inv(B.T @ C @ B)) < 1e-8
+
+# Level 2 has the smaller norm, level 3 the smaller error
+assert norm(X2, 'fro') <= norm(X3, 'fro')
+assert relerr(X3) <= relerr(X2)
+```
+
+Output:
+
+```text
+Level 1 fed back through the model misses Yhat by 1027.6
+```
+:::
+::::
 
 And the conditions under which the levels coincide:
 
+::::{tab-set}
+:::{tab-item} MATLAB
+:sync: matlab
 ```matlab
 % (a) Orthonormal weights: level 1 = level 2
 Bo = orth(B);                               % same column space, Bo'*Bo = I
@@ -158,6 +249,31 @@ Output:
 ```text
 All identities on this page verified.
 ```
+:::
+:::{tab-item} Python
+:sync: python
+```python
+# (a) Orthonormal weights: level 1 = level 2
+Bo = orth(B)                                # same column space, Bo.T @ Bo = I
+Yo = X @ Bo
+assert norm(Yo @ Bo.T - Yo @ pinv(Bo)) < 1e-10
+
+# (b) Whitened predictors: level 2 = level 3
+Xw = X @ inv(np.real(sqrtm(C)))             # now cov(Xw) = I
+assert norm(np.cov(Xw, rowvar=False) - np.eye(p)) < 1e-8
+Yw = Xw @ B
+Aw = (Xw.T @ Yw) @ inv(Yw.T @ Yw)
+assert norm(Aw - B @ inv(B.T @ B)) < 1e-8   # Haufe pattern = pseudoinverse map
+print("All identities on this page verified.")
+```
+
+Output:
+
+```text
+All identities on this page verified.
+```
+:::
+::::
 
 ## Summary
 
@@ -170,4 +286,4 @@ All identities on this page verified.
 1. Set `q = p` and make `B` square and invertible. What happens to the three reconstructions, and why?
 2. Fit `A` on the first half of the observations and evaluate all three levels on the second half. Is level 3 still best out of sample?
 
-Script for this page: [linmaps2_reconstruction.m](matlab_code/linmaps2_reconstruction.m)
+Code for this page: MATLAB script [linmaps2_reconstruction.m](matlab_code/linmaps2_reconstruction.m) · Python lab [linmaps2_reconstruction_python.ipynb](labs/linmaps2_reconstruction_python.ipynb)
