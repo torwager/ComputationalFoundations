@@ -37,9 +37,7 @@ project:
           children:
             - file: GLM-python.ipynb
               title: A hand-coded GLM in Python
-        # Built and reachable by address, but not listed in the sidebar (as on the old site)
         - file: glsiterativeestimation.md
-          hidden: true
     - title: Mixed effects
       children:
         - file: mixedfx1_intro.md
@@ -47,7 +45,6 @@ project:
         - file: mixedfx3_algebra.md
         - file: mixedfx4_fpr_power_sims.md
         - file: satterthwaite.md
-          hidden: true
     - title: Multivariate statistics
       children:
         - file: svd.ipynb
@@ -89,7 +86,7 @@ project:
       children:
         - file: recurrentneuralnets.md
         - file: PsychRNN_Minimal_Example.ipynb
-          hidden: true
+          title: 'PsychRNN: a minimal example'
 site:
   template: book-theme
   options:

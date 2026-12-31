@@ -218,7 +218,7 @@ In the case of error df, assuming the errors are independent, it is the number o
 
 In the context of the General Linear Model, the standard errors of the estimated coefficients, $\hat{\beta}$s, quantifies the uncertainty associated with the estimates. They provide crucial information for hypothesis testing and for constructing confidence intervals around $\hat{\beta}$s.  
 
-The standard error is a measure of the expected average deviation of the model's parameter estimates $\hat{\beta}$ given the sampling error $ var(e) $. In general, it scales with the residual standard deviation divided by the square root of the sample size, $\sqrt{var(e)} / \sqrt{n}$. This is because the variance of an average of $n$ independent observations is the variance of a single observation divided by $n$.
+The standard error is a measure of the expected average deviation of the model's parameter estimates $\hat{\beta}$ given the sampling error $ var(e) $. In general, it scales with the residual standard deviation divided by the square root of the sample size, $\sqrt{var(e)} / \sqrt{n}$. This is because the variance of an average of $n$ independent observations is the variance of a single observation divided by $n$. The error degrees of freedom enter in a different place: in estimating $var(e)$ itself, which divides the sum of squared residuals by $n-p$ rather than $n$ (see above). For example, the standard error of a sample mean is $s / \sqrt{n}$, where $s^2$ is the sum of squared deviations divided by $n-1$.
 
 The covariance of $\hat{\beta}$ is given by:
 

@@ -1,15 +1,15 @@
 # Iterative estimation of GLS Models
 
 
-# Cochrane-Orcutt Algorithm
+## Cochrane-Orcutt Algorithm
 
 The Cochrane-Orcutt algorithm is an iterative method used to estimate the parameters of a linear regression model in the presence of autocorrelated errors, specifically first-order autoregression. It's a type of Generalized Least Squares (GLS) procedure.
 
-#### Problem Background
+### Problem Background
 
 When using Ordinary Least Squares (OLS) to estimate a linear regression model, one of the standard assumptions is that the errors (or residuals) are uncorrelated. If the errors are autocorrelated (especially in time series data), then the OLS estimates are still unbiased but are no longer efficient, meaning they do not have the smallest possible variance.
 
-#### Algorithm Steps:
+### Algorithm Steps:
 
 1. **Initial OLS Regression**: Run an OLS regression and obtain the residuals, $e_t$.
 
@@ -39,7 +39,7 @@ When using Ordinary Least Squares (OLS) to estimate a linear regression model, o
 
 6. **Final Estimates**: Once convergence is achieved, the estimated regression coefficients from the latest regression are the Cochrane-Orcutt estimates.
 
-#### Advantages and Limitations:
+### Advantages and Limitations:
 
 - **Advantages**: The Cochrane-Orcutt procedure aims to provide more efficient parameter estimates when errors are autocorrelated.
 

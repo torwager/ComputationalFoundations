@@ -68,6 +68,6 @@ pip install psychrnn
 
 Ehrlich, D. B.*, Stone, J. T.*, Brandfonbrener, D., Atanasov, A., & Murray, J. D. (2021). PsychRNN: An Accessible and Flexible Python Package for Training Recurrent Neural Network Models on Cognitive Tasks. ENeuro, 8(1).
 
-Start with Hello World to get a quick sense of what PsychRNN does. Then go through the Simple Example to get a feel for how to customize PsychRNN. The rest of Getting Started will help guide you through using available features, defining your own task, and even defining your own model.
+Start with Hello World to get a quick sense of what PsychRNN does (a copy is on this site: [PsychRNN: a minimal example](PsychRNN_Minimal_Example.ipynb)). Then go through the Simple Example to get a feel for how to customize PsychRNN. The rest of Getting Started will help guide you through using available features, defining your own task, and even defining your own model.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1NyT9waI40oFd5hlA_nrWkkcZBwZPfUaJ?usp=sharing)

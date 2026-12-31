@@ -181,7 +181,27 @@ $$
 dfe = \frac{[tr(RV)]^2}{tr(RVRV)}
 $$
 
-This is smaller than $n - p$ when the errors are correlated, and equals $n - p$ when $V = I$.
+This is smaller than $n - p$ when the errors are correlated, and equals $n - p$ when $V = I$. For example, with $n = 40$, $p = 3$, and first-order autoregressive errors with correlation 0.5 between neighboring observations, it is about 23 rather than 37.
+
+Where does this come from? It is the same equation as above, applied to the matrix that turns uncorrelated noise into the residuals. Correlated errors can be written as $\epsilon = V^{1/2}z$, where $z$ is uncorrelated noise. The residuals are then $e = R\epsilon = RV^{1/2}z$. Putting $RV^{1/2}$ in place of $R$ in $tr(R^TR)^2/tr(R^TRR^TR)$ gives $[tr(RV)]^2/tr(RVRV)$. (Putting $RV$ there instead applies the correlation twice, and gives a dfe that is much too small.)
+
+Another way to see it is that Satterthwaite's method matches the first two moments of a chi-square distribution. The residual sum of squares $e^Te$ has mean $\sigma^2 tr(RV)$ and variance $2\sigma^4 tr(RVRV)$. A scaled chi-square variable with the same mean and variance has $[tr(RV)]^2/tr(RVRV)$ degrees of freedom.
+
+The correlated errors affect two other quantities as well, and all three are needed for a valid t-test (Worsley & Friston, 1995):
+
+$$
+\hat{\sigma}^2 = \frac{e^Te}{tr(RV)}
+$$
+
+$$
+Var(\hat{\beta}) = \sigma^2 (X^TX)^{-1}X^TVX(X^TX)^{-1}
+$$
+
+$$
+t = \frac{c^T\hat{\beta}}{\sqrt{\hat{\sigma}^2 \, c^T(X^TX)^{-1}X^TVX(X^TX)^{-1}c}}, \quad \text{with } dfe = \frac{[tr(RV)]^2}{tr(RVRV)}
+$$
+
+where $c$ is a contrast vector. With $V = I$, these reduce to the usual OLS expressions.
 
 **Case 2: The model is fit with GLS, using $V$.** The GLS solution for $H$ and $R$ are:
 
@@ -194,6 +214,20 @@ R = I - H
 $$
 
 GLS decorrelates (whitens) the residuals, and the residual variance is estimated from the whitened residuals, $\hat{\sigma}^2 = e^TV^{-1}e / (n - p)$. In this case the dfe is exactly $n - p$, and no approximation is needed.
+
+Why does the correlation not reduce the dfe here? Whitening multiplies both sides of the model by a matrix $Q$ with $Q^TQ = V^{-1}$, giving $Qy = QX\beta + Q\epsilon$. The new errors $Q\epsilon$ are uncorrelated and have equal variance. This is an ordinary regression with $n$ observations and $p$ parameters, so its residuals have $n - p$ degrees of freedom.
+
+The cost of the correlation has not disappeared. It appears in the standard errors, not in the dfe. The dfe describes only how precisely $\sigma^2$ is estimated. How precisely $\beta$ is estimated is given by $Var(\hat{\beta}) = \sigma^2(X^TV^{-1}X)^{-1}$, which is larger than it would be with independent errors for predictors that change slowly across observations, such as a linear trend or a block design with long blocks.
+
+**The general form.** The two cases are special cases of one result. Apply any filter matrix $K$ to both the data and the design, $Ky = KX\beta + K\epsilon$, and fit the filtered model by ordinary least squares. Let $R$ be the residual-inducing matrix for the filtered design $KX$, and let $V_K = KVK^T$ be the correlation matrix of the filtered errors. Then:
+
+$$
+dfe = \frac{[tr(RV_K)]^2}{tr(RV_KRV_K)}
+$$
+
+With no filtering ($K = I$), this is Case 1. With whitening ($K = Q$), $V_K = I$ and the dfe is $n - p$, which is Case 2. Worsley and Friston (1995) introduced this form for fMRI time series, where $K$ was a temporal smoothing filter.
+
+If $V$ has a few parameters that are estimated from the data, such as the autocorrelation in a time series, treating the estimate as known and using $n - p$ is an approximation, which improves as $n$ increases.
 
 In mixed models, $V$ is not known. It depends on the variance components, which are estimated from the data. The Satterthwaite method in mixed-model software (e.g., lmerTest in R, or the 'DFMethod', 'satterthwaite' option in Matlab's fitlme) therefore works differently: for each fixed effect, it derives the dfe from the uncertainty in the estimated variance components.
 
@@ -209,11 +243,25 @@ H = X * inv(X'*X) * X';                     % Hat matrix
 R = eye(size(H)) - H;                       % Residual-inducing matrix
 dfe_Satt = trace(R*V)^2 / trace(R*V*R*V)    % Effective error degrees of freedom (less than n - p)
 
+% The same number from the general equation, using the matrix that maps
+% uncorrelated noise onto the residuals
+M = R * sqrtm(V);
+dfe_Satt2 = trace(M'*M)^2 / trace(M'*M*M'*M)
+
 % Case 2: GLS fit with known V
 H = X * inv(X'*inv(V) * X) * X' * inv(V);   % Hat matrix
 R = eye(size(H)) - H;                       % Residual-inducing matrix
 dfe_GLS = trace(R' * inv(V) * R * V)        % Error degrees of freedom: exactly n - p
+
+% The same number from the general form: whiten, then fit by OLS
+Q = inv(sqrtm(V));                          % Whitening matrix, Q'*Q = inv(V)
+QX = Q * X;
+R = eye(size(H)) - QX * inv(QX'*QX) * QX';  % Residual-inducing matrix for the whitened design
+VK = Q * V * Q';                            % Correlation of the whitened errors: the identity matrix
+dfe_GLS2 = trace(R*VK)^2 / trace(R*VK*R*VK)
 ```
+
+For a two-sample t-test with unequal variances (Welch's t-test), the same idea gives the familiar Welch-Satterthwaite dfe. See [Satterthwaite correction for degrees of freedom](satterthwaite.md).
 
 Reference: Worsley, K. J., & Friston, K. J. (1995). Analysis of fMRI time-series revisited—again. NeuroImage, 2(3), 173-181.
 

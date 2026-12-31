@@ -1,4 +1,4 @@
-## Satterthwaite correction for degrees of freedom
+# Satterthwaite correction for degrees of freedom
 
 The Satterthwaite approximation is used to approximate the effective degrees of freedom in situations where the assumption of homoscedasticity (equal variances) is not met. This approach provides a corrected degree of freedom, which can be particularly important in the context of t-tests with unequal variances and mixed models.
 
@@ -15,6 +15,8 @@ The numerator represents the squared sum of the individual variances divided by 
 The Satterthwaite approximation is often employed in the context of linear mixed models, where the degrees of freedom for tests of fixed effects are not trivially obtained. The approximation provides a way to estimate these degrees of freedom.
 
 Let's say you're comparing the means of two populations with unequal variances. Satterthwaite's formula is used to approximate the effective degrees of freedom in situations when the two samples have unequal variances, leading to the use of a modified t-test known as the "Welch's t-test."
+
+Note that Welch's t-test compares means. It allows the variances to differ, but does not test whether they differ. To test whether the variances themselves are different, use Levene's test, which is an ANOVA on the absolute deviations of each observation from its group mean. The Brown-Forsythe test is the same, but uses deviations from the group median, which makes it more robust when the data are skewed or have outliers. It is usually the better choice. (In Matlab: `vartestn(y, group, 'TestType', 'BrownForsythe')`. In Python: `scipy.stats.levene(a, b, center='median')`.) These tests do not use the Satterthwaite approximation.
 
 In matrix notation, we can represent this in terms of the residual-inducing matrix $R$ and the variance-covariance matrix of the residuals, $V$.
 
