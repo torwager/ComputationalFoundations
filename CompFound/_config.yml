@@ -33,12 +33,13 @@ html:
   use_repository_button: true
   use_edit_page_button: true
 
-html_theme_options:
-  custom_css: ["css/custom.css"]
-
 sphinx:
   config:
     mathjax_path: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+    # Everything inside html_extra/ is copied as-is to the root of the built site.
+    # html_extra/matlab_html/ holds the HTML exports of the MATLAB live scripts
+    # that pages embed with <iframe src="matlab_html/...">.
+    html_extra_path: ["html_extra"]
 
 parse:
   myst_enable_extensions:
@@ -46,12 +47,3 @@ parse:
     # including those that are enabled by default!
     - amsmath
     - dollarmath
-
-mathjax:
-  config:
-    TeX:
-      equationNumbers:
-        autoNumber: "AMS"
-    tex2jax:
-      inlineMath: [ ["$","$"], ["\\(","\\)"] ]
-      displayMath: [ ["$$","$$"], ["\\[","\\]"] ]
