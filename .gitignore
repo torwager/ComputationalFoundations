@@ -1,5 +1,8 @@
-
-CompFound/_build/.DS_Store
 .DS_Store
-CompFound/.DS_Store
-CompFound/_build/.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+*.asv
+
+# Build output (Jupyter Book 2 writes to CompFound/_build; tools/assemble_site.py writes to dist)
+CompFound/_build/
+dist/

@@ -28,12 +28,12 @@ These quantities are central to **parameter recovery**, the ability of a model t
 
 In the context of inference, power and FPR are arguably the most important aspects of a model's performance to test.
 
-- **Power** is the model's **sensitivity** to true effects, $P(reject | \beta \neq 0)$. It is defined in classical test theory as $ 1 - \beta $, where $\beta$ is the Type II error rate or "miss" rate. (This is NOT the same $\beta$ as in GLM!)
+- **Power** is the model's **sensitivity** to true effects, $P(reject | \beta \neq 0)$. It is defined in classical (Neyman-Pearson) hypothesis testing as $ 1 - \beta $, where $\beta$ is the Type II error rate or "miss" rate. (This is NOT the same $\beta$ as in GLM!)
 - **FPR** is the model's likelihood of generating a falsely significant test of a parameter (or combination) if the true value is 0, $P(reject | \beta = 0)$, referred to as $\alpha$ in test theory. As we normally specify an acceptable $\alpha$ in an inferential test (e.g., P < 0.05), we'd like to know that a model's observed $\alpha$ is consistent with our assumptions.  This is equivalent to 1 - **specificity**. This is related to **coverage**, how likely it is that the true parameter value lies within the estimated confidence interval (or credible interval, in a Bayesian context). For example, we'd like to know that a 95% confidence interval actually covers the true parameter value 95% of the time.  
 
-Power is sensitive to the true **effect size** and sample size, and so are often simulated across a range of these. FPR shouldn't be sensitive to these, but some tests may perform differently with (e.g., small samples).  
+Power is sensitive to the true **effect size** and sample size, and so are often simulated across a range of these. FPR shouldn't be sensitive to these, but some tests may perform differently with, e.g., small samples.  
 
-Like bias and variance, power and FPR trade off. A liberal test will nearly always yield a significant result, but at a cost in high FPR. In the extreme, all tests are significant, and power = 1, FPR = 0.  A conservative test will rarely yield a significant result, but FPR will also be low. In the extreme, no tests are significant, and power = 0, FPR = 1.  These extreme points define the anchors of the **Receiver Operating Characteristic (ROC)** curve. The ROC curve describes the sensitivity and specificity at all possible threshold (cutoff) values for a positive result. In an ROC curve, a model with chance performance yields a straight line between the anchors. The better a model is at making accurate decisions (for whatever reason, e.g., with larger true effects), the more the curve will bend, yielding high power at low FPR.
+Like bias and variance, power and specificity (1 - FPR) trade off: power and FPR rise and fall together. A liberal test will nearly always yield a significant result, but at a cost in high FPR. In the extreme, all tests are significant, and power = 1, FPR = 1.  A conservative test will rarely yield a significant result, but FPR will also be low. In the extreme, no tests are significant, and power = 0, FPR = 0.  These extreme points define the anchors of the **Receiver Operating Characteristic (ROC)** curve. The ROC curve describes the sensitivity and specificity at all possible threshold (cutoff) values for a positive result. In an ROC curve, a model with chance performance yields a straight line between the anchors. The better a model is at making accurate decisions (for whatever reason, e.g., with larger true effects), the more the curve will bend, yielding high power at low FPR.
 
 ![ROC](images/roc_examples.png)
 
@@ -41,7 +41,7 @@ The images above are a simplified example in which there is an underlying test s
 
 ![ROC](images/roc_examples_histograms.png)
 
-Matlab code for this example is available [here](matlab_live/simple_ROC_demo.mlx).
+Matlab code for this example is available [here](matlab_live/simple_ROC_demo.mlx). For definitions of sensitivity, specificity, positive and negative predictive value, and more on ROC curves, see [Error rates, ROC curves, and predictive value](roc_error_rates.md).
 
 ## Estimating performance in simulations
 
@@ -55,15 +55,15 @@ The basic steps involved in a parameter recovery study are as follows:
 - **Bias** is defined as the mean deviation between estimated and true model parameters, i.e.,
 
 $$
-bias_{\hat\beta} = \frac{1}{t} \sum_{i=1}^{t} (\hat\beta_i - \beta_{true,i})
+bias_{\hat\beta} = \frac{1}{T} \sum_{t=1}^{T} (\hat\beta_t - \beta_{true,t})
 $$
 
-for t iterations (usually 10,000 for publication-quality simulations). In each iteration, an independent sample (i.e., with all observations) is drawn from the generative model.
+for $T$ iterations (usually 10,000 for publication-quality simulations). In each iteration, an independent sample (i.e., with all observations) is drawn from the generative model.
 
-- **Variance** is defined as the squared deviation of model parameter estimates across iterations mean deviation between estimated and true model parameters, i.e.,
+- **Variance** is defined as the mean squared deviation of model parameter estimates from their average across iterations, i.e.,
 
 $$
-Var(\hat\beta) = \frac{1}{T} \sum_{t=1}^{T} (\hat\beta_{t} - \bar{\hat\beta_{t}})^2
+Var(\hat\beta) = \frac{1}{T} \sum_{t=1}^{T} (\hat\beta_{t} - \bar{\hat\beta})^2
 $$
 
 - **Power** is defined as $P(P_\beta < \alpha | \beta \neq 0)$, i.e.,
@@ -107,6 +107,10 @@ For this, it's convenient to turn our previous script, which runs multiple itera
 
 Here are two functions. For convenience, one runs matlab's fitlme, and one runs glmfit_multilevel.  They are otherwise identical.
 
+```{note}
+The `fitlme` scripts on this page fit the model with restricted maximum likelihood, `fitlme(..., 'FitMethod', 'REML')`, and test the fixed effects with Satterthwaite degrees of freedom. Both choices matter when there are few participants. `fitlme`'s default is maximum likelihood (ML), which underestimates the variance components. With 5 participants, ML gave a false positive rate of 0.094 for the slope, even with Satterthwaite degrees of freedom, and REML gave 0.052. Comparing ML and REML yourself is a good activity: remove the `'FitMethod', 'REML'` option and run the simulation again.
+```
+
 [sim_mixedfx_fpr_power_bias_matlablme.mlx](matlab_live/sim_mixedfx_fpr_power_bias_matlablme.mlx)
 [sim_mixedfx_fpr_power_bias_glmfitmulti.mlx](matlab_live/sim_mixedfx_fpr_power_bias_glmfitmulti.mlx)
 
@@ -129,7 +133,7 @@ Using these functions, we can now write a script that uses the functions to run 
 Download the live script:
 [mixedfx_sims_3_power_fpr.mlx](matlab_live/mixedfx_sims_3_power_fpr.mlx)
 
-<iframe src="matlab_html/mixedfx_sims_3_power_fpr.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/mixedfx_sims_3_power_fpr.html" width="100%" height="800px"></iframe>
 
 ### Questions
 1. How does fitlme perform in estimating fixed effects across sample size?  a. Are there biases? b. How do variance and power change across sample size?
@@ -141,6 +145,8 @@ We can use these scripts with different models to compare the models.
 Here is some output comparing fitlme and glmfit_multilevel when all the assumptions hold:
 
 ![Comparison](images/fitlme_glmfitmulti_power_fpr_comp.png)
+
+*Note.* This figure was made with an earlier version of the scripts, in which `fitlme` used its default ML estimation. With the smallest samples, part of the excess false positive rate for `fitlme`, and part of its apparent advantage in power, comes from that choice. The scripts now use REML.
 
 Do they perform comparably?
 
@@ -163,3 +169,5 @@ Simulate and compare true positive rates (TPR, power) and  false positive rates 
 - random effects of intercept and slope are correlated. This will cause a loss in power due to individual differences in scaling across participants in standard summary statistics approaches. does the lmm handle this without substantial power loss?
 
 These simulations will give us the ability to really understand how these models perform!
+
+When you have tried these yourself, see [Mixed effects simulations: what they show](mixedfx5_sim_results.md) for a list of all of the simulation scripts, notes on how to read their output, and results for several of the cases above.

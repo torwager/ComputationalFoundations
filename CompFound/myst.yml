@@ -1,0 +1,98 @@
+# Jupyter Book 2 (MyST) configuration.
+# Docs: https://jupyterbook.org and https://mystmd.org/guide/frontmatter
+version: 1
+project:
+  id: computational-foundations
+  title: Computational Foundations for Neuroscience
+  authors:
+    - name: Tor Wager & others
+  github: https://github.com/torwager/ComputationalFoundations
+  bibliography:
+    - references.bib
+  # Python notebooks can run in the reader's browser (JupyterLite/Pyodide); no server needed.
+  jupyter:
+    lite: true
+  settings:
+    # Notebooks keep their stored outputs; drop stray "Text(0.5, 1.0, ...)" lines from plot cells.
+    output_matplotlib_strings: remove
+  toc:
+    - file: intro.md
+    - title: Preliminary background
+      children:
+        - file: startingresources.md
+        - file: topicmenu.md
+        - file: basicdistancecovcorr.md
+          children:
+            - file: Basic_principles_Distance_covariance_correlation-Python.ipynb
+              title: Python version
+        - file: statsinmatlab.md
+    - title: General linear model (GLM)
+      children:
+        - file: glm1.md
+        - file: glm2_param_inference.md
+        - file: glm3_ashardataset.md
+        - file: glm4_parameterizingglm.md
+        - file: glm5_weightedleastsquares.md
+        - file: glm6_matlab_glm_answerkey.md
+          children:
+            - file: GLM-python.ipynb
+              title: A hand-coded GLM in Python
+        - file: glsiterativeestimation.md
+    - title: Mixed effects
+      children:
+        - file: mixedfx1_intro.md
+        - file: mixedfx2_examples.md
+        - file: mixedfx3_algebra.md
+        - file: mixedfx4_fpr_power_sims.md
+        - file: mixedfx5_sim_results.md
+        - file: roc_error_rates.md
+        - file: satterthwaite.md
+    - title: Multivariate statistics
+      children:
+        - file: svd.ipynb
+    - title: "Linear maps: decoding, encoding, and reconstruction"
+      children:
+        - file: linmaps0_overview.md
+        - file: linmaps1_projection.md
+          children:
+            - file: labs/linmaps1_projection_python.ipynb
+        - file: linmaps2_reconstruction.md
+          children:
+            - file: labs/linmaps2_reconstruction_python.ipynb
+        - file: linmaps3_haufe.md
+          children:
+            - file: labs/linmaps3_haufe_python.ipynb
+        - file: linmaps4_pca.md
+          children:
+            - file: labs/linmaps4_pca_python.ipynb
+        - file: linmaps5_ridge_dual.md
+          children:
+            - file: labs/linmaps5_ridge_dual_python.ipynb
+        - file: linmaps6_kernel_trick.md
+          children:
+            - file: labs/linmaps6_kernel_trick_python.ipynb
+        - file: linmaps7_logit_lens.md
+          children:
+            - file: labs/linmaps7_logit_lens_python.ipynb
+    - title: Bayesian models
+      children:
+        - file: activeinference_smith.md
+    - title: Reinforcement Learning
+      children:
+        - file: reinforcementlearning.md
+    - title: Natural Language Processing (NLP)
+      children:
+        - file: MANNING_NLP_Tutorial_CompFoundations_2023.md
+        - file: models_of_text_and_language.ipynb
+    - title: Neural networks
+      children:
+        - file: recurrentneuralnets.md
+        - file: PsychRNN_Minimal_Example.ipynb
+          title: 'PsychRNN: a minimal example'
+site:
+  template: book-theme
+  options:
+    logo: images/yellow_flower_logo.png
+    logo_text: Computational Foundations
+    style: ./css/custom.css
+    folders: true

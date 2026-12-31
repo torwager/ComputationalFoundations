@@ -18,7 +18,8 @@ e = y - X * bhat;
 
 [n, p] = size(X);
 
-var_bhat = e'*e ./ (n - p) * xtxi;
+sigma_sq = e'*e ./ (n - p);  % residual variance
+var_bhat = sigma_sq * xtxi;
 t = bhat ./ (diag(var_bhat) .^ .5);
 
 dfe = n - p;
@@ -85,7 +86,7 @@ Functions prevent erroneous and confusing interactions with extraneous or missin
 
 [Download the Matlab live function](matlab_live/my_GLS.mlx)
 
-<iframe src="matlab_html/my_GLS.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/my_GLS.html" width="100%" height="800px"></iframe>
 
 The next steps towards making this function more robust would be to:
 - Add optional inputs with default values, conferring flexibility

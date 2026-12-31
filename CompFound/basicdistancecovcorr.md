@@ -4,6 +4,6 @@
 
 [Python ipynb](Basic_principles_Distance_covariance_correlation-Python.ipynb)
 
-<iframe src="matlab_html/Basic_principles_Distance_covariance_correlation.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/Basic_principles_Distance_covariance_correlation.html" width="100%" height="800px"></iframe>
 
 [jupyterbook.org](https://jupyterbook.org).

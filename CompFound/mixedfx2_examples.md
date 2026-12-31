@@ -8,7 +8,7 @@ Instead of organizing data in a "wide format" table with one row per participant
 
 [Download the Matlab live script](matlab_live/ashar_backpain_lme_example.mlx)
 
-<iframe src="matlab_html/ashar_backpain_lme_example.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/ashar_backpain_lme_example.html" width="100%" height="800px"></iframe>
 
 ## Sleepstudy dataset
 
@@ -24,11 +24,15 @@ We'll fit this 3 ways:
 
 [Download the Matlab live script](matlab_live/sleepstudy_lme_example.mlx)
 
-<iframe src="matlab_html/sleepstudy_lme_example.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/sleepstudy_lme_example.html" width="100%" height="800px"></iframe>
 
 ## Comparing output from different packages
 
 Let's identify some key corresponding output in each model.
+
+```{note}
+The packages have different defaults. `lmer` estimates the model with restricted maximum likelihood (REML). Matlab's `fitlme` uses maximum likelihood (ML) unless you add `'FitMethod', 'REML'`, and it reports residual degrees of freedom unless you ask for `'DFMethod', 'satterthwaite'`. Expect small differences in the variance components, standard errors, and P-values across packages for that reason alone. With few participants the differences are not small: in simulations with 5 participants, the false positive rate for a slope was 0.094 with ML and 0.052 with REML, both with Satterthwaite degrees of freedom. See [Degrees of freedom in mixed models](mixedfx1_intro.md#degrees-of-freedom-in-mixed-models).
+```
 
 ### fitlme
 ![sleepstudylme](images/sleepstudy_matlablme_1.png)
@@ -48,7 +52,7 @@ Let's identify some key corresponding output in each model.
 2. Make a table comparing t-values, P-values, and dfe for the different methods (3 here and 1-2 new ones)
 3. Compare effects of different options (e.g., ReML vs. ML, bootstrap)
 
-##Mixed effects in Python
+## Mixed effects in Python
 
 Mixed effects models are available in R (lmer, lme4) and Matlab (fitlme and related others).
 

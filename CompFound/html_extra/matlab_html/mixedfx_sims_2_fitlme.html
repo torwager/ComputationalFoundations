@@ -1,0 +1,215 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+    "http://www.w3.org/TR/html4/loose.dtd">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,IE=9,chrome=1"><meta name="generator" content="MATLAB 2026a"><title>Assessing bias and variance in mixed effects model estimates using simulation</title><style type="text/css">.rtcContent { padding: 30px; } .S0 { margin: 3px 10px 5px 4px; padding: 0px; line-height: 28.8px; min-height: 0px; white-space: pre; color: rgb(192, 76, 11); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 24px; font-weight: 400; text-align: left;  }
+.S1 { margin: 2px 10px 9px 4px; padding: 0px; line-height: 21px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 14px; font-weight: 400; text-align: left;  }
+.S2 { margin-bottom: 20px; padding-bottom: 4px;  }
+.S3 { margin: 0px; padding: 10px 0px 10px 5px; line-height: 21px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 14px; font-weight: 700; text-align: start;  }
+.S4 { margin: -1px 0px 0px; padding: 10px 0px 10px 7px; line-height: 21px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 14px; font-weight: 400; text-align: start;  }
+.S5 { margin: 3px 10px 5px 4px; padding: 0px; line-height: 20.4px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 17px; font-weight: 700; text-align: left;  }
+.CodeBlock { background-color: #F5F5F5; margin: 10px 0 10px 0; }
+.S6 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 0px none rgb(33, 33, 33); border-radius: 4px 4px 0px 0px; padding: 6px 45px 0px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S7 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 0px none rgb(33, 33, 33); border-bottom: 0px none rgb(33, 33, 33); border-radius: 0px; padding: 0px 45px 0px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S8 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 0px none rgb(33, 33, 33); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 0px 0px 4px 4px; padding: 0px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S9 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 0px none rgb(33, 33, 33); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 0px; padding: 0px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S10 { color: rgb(33, 33, 33); padding: 10px 0px 6px 17px; background: rgb(255, 255, 255) none repeat scroll 0% 0% / auto padding-box border-box; font-family: Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px; overflow-x: hidden; line-height: 17.234px;  }
+/* Copyright 2014-2025 The MathWorks, Inc. *//* Styling that is common to warnings and errors is in diagnosticOutput.css */.embeddedOutputsErrorElement {    min-height: 18px;    max-height: 550px;}
+.embeddedOutputsErrorElement .diagnosticMessage-errorType {    overflow: auto;}
+.embeddedOutputsErrorElement.inlineElement {}
+.embeddedOutputsErrorElement.rightPaneElement {}
+/* Copyright 2014-2025 The MathWorks, Inc. *//* Styling that is common to warnings and errors is in diagnosticOutput.css */.embeddedOutputsWarningElement {    min-height: 18px;    max-height: 550px;}
+.embeddedOutputsWarningElement .diagnosticMessage-warningType {    overflow: auto;}
+.embeddedOutputsWarningElement.inlineElement {}
+.embeddedOutputsWarningElement.rightPaneElement {}
+/* Copyright 2015-2025 The MathWorks, Inc. *//* In this file, styles are not scoped to rtcContainer since they could be in the Dojo Tooltip */.diagnosticMessage-wrapper {    /* Since this selector may be used outside RTC Container without RTC semantic variables, a    default value is used. An example here is the App Designer's alert tooltip. */    font-family: var(--rtc-output-font-family, Menlo, Monaco, Consolas, "Courier New", monospace);    font-size: var(--rtc-output-font-size, 12px);}
+.diagnosticMessage-wrapper.diagnosticMessage-warningType {    /*This fallback value will be used for appdesigner warnings*/    color: var(--rtc-warning-output-color, var(--mw-color-matlabWarning));}
+.diagnosticMessage-wrapper.diagnosticMessage-warningType a {    /*This fallback value will be used for appdesigner warnings*/    color: var(--rtc-warning-output-color, var(--mw-color-matlabWarning));    text-decoration: underline;}
+.rtcThemeDefaultOverride .diagnosticMessage-wrapper.diagnosticMessage-warningType,.rtcThemeDefaultOverride .diagnosticMessage-wrapper.diagnosticMessage-warningType a {    color: var(--mw-color-matlabWarning) !important;}
+.diagnosticMessage-wrapper.diagnosticMessage-errorType {    /*This fallback value will be used in appdesigner error tooltip text*/    color: var(--rtc-error-output-color, var(--mw-color-matlabErrors));}
+.diagnosticMessage-wrapper.diagnosticMessage-errorType a {    /*This fallback value will be used in appdesigner error tooltip text*/    color: var(--rtc-error-output-color, var(--mw-color-matlabErrors));    text-decoration: underline;}
+.rtcThemeDefaultOverride .diagnosticMessage-wrapper.diagnosticMessage-errorType,.rtcThemeDefaultOverride .diagnosticMessage-wrapper.diagnosticMessage-errorType a {    color: var(--mw-color-matlabErrors) !important;}
+.diagnosticMessage-wrapper .diagnosticMessage-messagePart,.diagnosticMessage-wrapper .diagnosticMessage-causePart {    white-space: pre-wrap;}
+.diagnosticMessage-wrapper .diagnosticMessage-stackPart {    white-space: pre;}
+/* Copyright 2014-2025 The MathWorks, Inc. */.embeddedOutputsTextElement,.embeddedOutputsVariableStringElement {    white-space: pre;    word-wrap:  initial;    min-height: 18px;    max-height: 550px;}
+.embeddedOutputsTextElement .textElement,.embeddedOutputsVariableStringElement .textElement {    overflow: auto;}
+.textElement,.rtcDataTipElement .textElement {    padding-top: 2px;}
+.embeddedOutputsTextElement.inlineElement,.embeddedOutputsVariableStringElement.inlineElement {}
+.inlineElement .textElement {}
+.embeddedOutputsTextElement.rightPaneElement,.embeddedOutputsVariableStringElement.rightPaneElement {    min-height: 16px;}
+.rightPaneElement .textElement {    padding-top: 2px;    padding-left: 9px;}
+.S11 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 0px; padding: 6px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S12 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 0px 0px 4px 4px; padding: 6px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S13 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 0px none rgb(33, 33, 33); border-radius: 0px; padding: 6px 45px 0px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }</style></head><body><div class = rtcContent><h1  class = 'S0' id = 'T_0F189A4B' ><span>Assessing bias and variance in mixed effects model estimates using simulation</span></h1><div  class = 'S1'><span></span></div><div  class = 'S2'><div  class = 'S3'><span style=' font-weight: bold;'>Table of Contents</span></div><div  class = 'S4'><a href = "#H_808B05AE"><span>Specify input parameters
+</span></a><a href = "#H_3F5BA729"><span>Test run
+</span></a><a href = "#H_658F45CB"><span>Run simulation
+</span></a><a href = "#H_62E4D9B4"><span>Print a report of the output: Bias and variance of estimates</span></a></div></div><div  class = 'S1'><span></span></div><h3  class = 'S5' id = 'H_808B05AE' ><span>Specify input parameters</span></h3><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S6'><span style="white-space: pre"><span >n_i = 20;           </span><span style="color: rgb(0, 128, 19);">% </span><span style="color: rgb(0, 128, 19);">len</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >m = 5;              </span><span style="color: rgb(0, 128, 19);">% sub</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >p = 2;              </span><span style="color: rgb(0, 128, 19);">% num params</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >b_g = [1 3]';       </span><span style="color: rgb(0, 128, 19);">% fixed effects: Intercept and slope    </span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >s2 = 25;            </span><span style="color: rgb(0, 128, 19);">% residual var</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >U_g = [2 0; 0 4];   </span><span style="color: rgb(0, 128, 19);">% Cov matrix of random intercept and slope</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >regressortype = </span><span style="color: rgb(167, 9, 245);">'continuous'</span><span >;</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% These are params whose estimates we will compare later in the report</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >fixedint = b_g(1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >fixedslope = b_g(2); </span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span > </span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >withinerr_std = sqrt(s2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >randintvar = U_g(1, 1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >randslopevar = U_g(2, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S8'><span style="white-space: pre"><span > </span></span></div></div></div><h3  class = 'S5' id = 'H_3F5BA729' ><span style=' font-weight: bold;'>Test run</span></h3><div  class = 'S1'><span>Generate a dataset, fit the model, and plot the results</span></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S6'><span style="white-space: pre"><span >[y, Z_i, x, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Fit with REML. </span><span style="color: rgb(0, 128, 19);">fitlme's</span><span style="color: rgb(0, 128, 19);"> default is maximum likelihood (ML), which underestimates</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% the variance components when there are few participants and inflates false positives.</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >lme = fitlme(sim_data,</span><span style="color: rgb(167, 9, 245);">'Y ~ x01 + (1 + x01|sid)'</span><span >, </span><span style="color: rgb(167, 9, 245);">'FitMethod'</span><span >, </span><span style="color: rgb(167, 9, 245);">'REML'</span><span >);</span></span></div></div><div class="inlineWrapper outputs"><div  class = 'S9'><span style="white-space: pre"><span >disp(lme)</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="1E88E191" prevent-scroll="true" data-testid="output_0" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="445" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 456px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">Linear mixed-effects model fit by REML
+
+Model information:
+    Number of observations             100
+    Fixed effects coefficients           2
+    Random effects coefficients         10
+    Covariance parameters                4
+
+Formula:
+    Y ~ 1 + x01 + (1 + x01 | sid)
+
+Model fit statistics:
+    AIC       BIC       LogLikelihood    Deviance
+    622.46    637.97    -305.23          610.46  
+
+Fixed effects coefficients (95% CIs):
+    Name                   Estimate    SE         tStat      DF    pValue       Lower      Upper 
+    {'(Intercept)'}        0.68884     0.98781    0.69735    98      0.48724    -1.2714    2.6491
+    {'x01'        }         3.7404      1.2242     3.0553    98    0.0028967     1.3109    6.1698
+
+Random effects covariance parameters (95% CIs):
+Group: sid (5 Levels)
+    Name1                  Name2                  Type            Estimate    Lower       Upper  
+    {'(Intercept)'}        {'(Intercept)'}        {'std' }          1.9068     0.74816     4.8595
+    {'x01'        }        {'(Intercept)'}        {'corr'}        -0.69752    -0.98241    0.56318
+    {'x01'        }        {'x01'        }        {'std' }          2.5368       1.158     5.5576
+
+Group: Error
+    Name               Estimate    Lower     Upper 
+    {'Res Std'}        4.8864      4.2219    5.6554</div></div></div></div><div class="inlineWrapper outputs"><div  class = 'S11'><span style="white-space: pre"><span >anova(lme, </span><span style="color: rgb(167, 9, 245);">'DFMethod'</span><span >, </span><span style="color: rgb(167, 9, 245);">'Satterthwaite'</span><span >)</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsVariableStringElement" uid="826BECE9" prevent-scroll="true" data-testid="output_1" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="94" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="variable output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div style="white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><span class="variableNameElement" style="white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">ans = </span></div><div style="white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">    ANOVA MARGINAL TESTS: DFMETHOD = 'SATTERTHWAITE'
+
+    Term                   FStat      DF1    DF2       pValue  
+    {'(Intercept)'}        0.48629    1      3.9625     0.52433
+    {'x01'        }         9.3347    1      4.2031    0.035448
+</div></div></div></div></div><div class="inlineWrapper"><div  class = 'S12'>&nbsp;</div></div></div><h3  class = 'S5' id = 'H_658F45CB' ><span>Run simulation</span></h3><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S6'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >iter = 500;</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >[fixedfx_hat, rfx_hat] = deal(zeros(2, iter));</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >s2_within = zeros(1, iter);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >tic</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">for </span><span >iteration = 1:iter</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    </span><span style="color: rgb(0, 128, 19);">% Generate data</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    [y, Z_i, x, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    </span><span style="color: rgb(0, 128, 19);">% Fit model</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    lme = fitlme(sim_data,</span><span style="color: rgb(167, 9, 245);">'Y ~ x01 + (1 + x01|sid)'</span><span >, </span><span style="color: rgb(167, 9, 245);">'FitMethod'</span><span >, </span><span style="color: rgb(167, 9, 245);">'REML'</span><span >);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    </span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    [V_est, s2_est] = covarianceParameters(lme);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    </span><span style="color: rgb(0, 128, 19);">% Save estimates to check</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    fixedfx_hat(:, iteration) = fixedEffects(lme); </span><span style="color: rgb(0, 128, 19);">% out.beta;</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    rfx_hat(:, iteration) = diag(V_est{1}); </span><span style="color: rgb(0, 128, 19);">% out.</span><span style="color: rgb(0, 128, 19);">betastar</span><span style="color: rgb(0, 128, 19);">;</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    s2_within(:, iteration) = s2_est; </span><span style="color: rgb(0, 128, 19);">% out.Sigma;</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">if </span><span >mod(iteration, 100) == 0</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >        toc</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper outputs"><div  class = 'S9'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="669CD9E8" prevent-scroll="true" data-testid="output_2" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="76" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">Elapsed time is 12.398860 seconds.
+Elapsed time is 17.972342 seconds.
+Elapsed time is 28.970627 seconds.
+Elapsed time is 39.204378 seconds.
+Elapsed time is 44.339895 seconds.</div></div></div></div><div class="inlineWrapper outputs"><div  class = 'S11'><span style="white-space: pre"><span >toc</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="13EA53D6" prevent-scroll="true" data-testid="output_3" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="17" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">Elapsed time is 44.351570 seconds.</div></div></div></div></div><h3  class = 'S5' id = 'H_62E4D9B4' ><span>Print a report of the output: Bias and variance of estimates</span></h3><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S6'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Calculate means, bias (deviations), and variances for estimates across</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% iterations</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >fixedfxmean = mean(fixedfx_hat, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >rfxmean = mean(rfx_hat, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >s2mean = mean(s2_within, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >fixedfxbias = fixedfxmean - [fixedint; fixedslope];   </span><span style="color: rgb(0, 128, 19);">% estimate minus truth</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >rfxbias = rfxmean - [randintvar; randslopevar];</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >s2bias = s2mean - withinerr_std .^ 2;</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Significance test for estimation bias</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Does the model produce the true values on average?</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% A significant P-value here indicates systematic bias, which is bad for the model.</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >devs = (fixedfx_hat - [fixedint; fixedslope])'; </span><span style="color: rgb(0, 128, 19);">% iteration-by-iteration deviations</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >[~, fixedfx_bias_p, ~, fixedfx_bias_stats] = ttest(devs);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >devs = (rfx_hat - [randintvar; randslopevar])'; </span><span style="color: rgb(0, 128, 19);">% iteration-by-iteration deviations</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >[~, rfx_bias_p, ~, rfx_bias_stats] = ttest(devs);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >devs = (s2_within - withinerr_std .^ 2)'; </span><span style="color: rgb(0, 128, 19);">% iteration-by-iteration deviations (estimate minus truth)</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >[~, s2_bias_p, ~, s2_bias_stats] = ttest(devs);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Variance of estimates across iterations</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Lower is better</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >fixedfx_err_var = var(fixedfx_hat, 0, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >rfx_err_var = var(rfx_hat, 0, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >s2_err_var = var(s2_within, 0, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Print output</span></span></div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >uline = </span><span style="color: rgb(167, 9, 245);">'_______________________________________________________________'</span><span >;</span></span></div></div><div class="inlineWrapper outputs"><div  class = 'S9'><span style="white-space: pre"><span >disp(uline)</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="376B1D37" prevent-scroll="true" data-testid="output_4" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="17" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">_______________________________________________________________</div></div></div></div><div class="inlineWrapper outputs"><div  class = 'S11'><span style="white-space: pre"><span >disp(</span><span style="color: rgb(167, 9, 245);">'Bias and variance of model estimates compared with ground truth'</span><span >)</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="74DC2A32" prevent-scroll="true" data-testid="output_5" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="17" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">Bias and variance of model estimates compared with ground truth</div></div></div></div><div class="inlineWrapper outputs"><div  class = 'S11'><span style="white-space: pre"><span >disp(uline)</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="CB5182F4" prevent-scroll="true" data-testid="output_6" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="17" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">_______________________________________________________________</div></div></div></div><div class="inlineWrapper"><div  class = 'S13'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >t = table([fixedint; fixedslope], fixedfxmean, fixedfx_bias_stats.tstat', fixedfx_bias_p', fixedfx_err_var, </span><span style="color: rgb(167, 9, 245);">'VariableNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'Truth' 'Mean Est.' 'Bias t-stat' 'Bias p-val' 'Var of Est.'</span><span >}, </span><span style="color: rgb(167, 9, 245);">'RowNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'Intercept' 'Slope'</span><span >});</span></span></div></div><div class="inlineWrapper outputs"><div  class = 'S9'><span style="white-space: pre"><span >disp(</span><span style="color: rgb(167, 9, 245);">'Fixed effects'</span><span >); disp(t);</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="E63BE88C" prevent-scroll="true" data-testid="output_7" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="91" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">Fixed effects
+                 Truth    Mean Est.    Bias t-stat    Bias p-val    Var of Est.
+                 _____    _________    ___________    __________    ___________
+
+    Intercept      1       1.0112        0.30265       0.76229        0.68255  
+    Slope          3       2.9526       -0.99569       0.31988         1.1313  </div></div></div></div><div class="inlineWrapper"><div  class = 'S13'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >t = table([randintvar; randslopevar], rfxmean, rfx_bias_stats.tstat', rfx_bias_p', rfx_err_var, </span><span style="color: rgb(167, 9, 245);">'VariableNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'Truth' 'Mean Est.' 'Bias t-stat' 'Bias p-val' 'Var of Est.'</span><span >}, </span><span style="color: rgb(167, 9, 245);">'RowNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'Intercept' 'Slope'</span><span >});</span></span></div></div><div class="inlineWrapper outputs"><div  class = 'S9'><span style="white-space: pre"><span >disp(</span><span style="color: rgb(167, 9, 245);">'Random effects'</span><span >); disp(t);</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="558E790B" prevent-scroll="true" data-testid="output_8" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="91" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">Random effects
+                 Truth    Mean Est.    Bias t-stat    Bias p-val    Var of Est.
+                 _____    _________    ___________    __________    ___________
+
+    Intercept      2       2.1973         2.1258       0.03401        4.3083   
+    Slope          4       3.8927       -0.64658        0.5182         13.76   </div></div></div></div><div class="inlineWrapper"><div  class = 'S13'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S7'><span style="white-space: pre"><span >t = table(withinerr_std .^ 2, s2mean, s2_bias_stats.tstat', s2_bias_p', s2_err_var, </span><span style="color: rgb(167, 9, 245);">'VariableNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'Truth' 'Mean Est.' 'Bias t-stat' 'Bias p-val' 'Var of Est.'</span><span >}, </span><span style="color: rgb(167, 9, 245);">'RowNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'Error Sigma^2'</span><span >});</span></span></div></div><div class="inlineWrapper outputs"><div  class = 'S9'><span style="white-space: pre"><span >disp(</span><span style="color: rgb(167, 9, 245);">'Residual variance'</span><span >); disp(t);</span></span></div><div  class = 'S10'><div class="inlineElement eoOutputWrapper disableDefaultGestureHandling embeddedOutputsTextElement" uid="B6131824" prevent-scroll="true" data-testid="output_9" tabindex="-1" style="width: 876.4px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;"><div class="textElement eoOutputContent" tabindex="-1" data-previous-available-width="839" data-previous-scroll-height="76" data-hashorizontaloverflow="false" role="article" aria-roledescription="Use Browse Mode to explore " aria-description="text output " style="max-height: 261px; white-space: pre; font-style: normal; color: rgb(33, 33, 33); font-size: 12px;">Residual variance
+                     Truth    Mean Est.    Bias t-stat    Bias p-val    Var of Est.
+                     _____    _________    ___________    __________    ___________
+
+    Error Sigma^2     25       24.507        -3.0092      0.0027515        13.44   </div></div></div></div></div>
+<br>
+<!-- 
+##### SOURCE BEGIN #####
+%% Assessing bias and variance in mixed effects model estimates using simulation
+% 
+%% 
+% 
+% Specify input parameters
+
+n_i = 20;           % len
+m = 5;              % sub
+p = 2;              % num params
+b_g = [1 3]';       % fixed effects: Intercept and slope    
+s2 = 25;            % residual var
+U_g = [2 0; 0 4];   % Cov matrix of random intercept and slope
+regressortype = 'continuous';
+
+% These are params whose estimates we will compare later in the report
+fixedint = b_g(1);
+fixedslope = b_g(2); 
+ 
+withinerr_std = sqrt(s2);
+
+randintvar = U_g(1, 1);
+randslopevar = U_g(2, 2);
+ 
+% *Test run*
+% Generate a dataset, fit the model, and plot the results
+
+[y, Z_i, x, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype);
+
+% Fit with REML. fitlme's default is maximum likelihood (ML), which underestimates
+% the variance components when there are few participants and inflates false positives.
+lme = fitlme(sim_data,'Y ~ x01 + (1 + x01|sid)', 'FitMethod', 'REML');
+disp(lme)
+anova(lme, 'DFMethod', 'Satterthwaite')
+
+% Run simulation
+
+
+iter = 500;
+
+[fixedfx_hat, rfx_hat] = deal(zeros(2, iter));
+s2_within = zeros(1, iter);
+
+tic
+for iteration = 1:iter
+
+    % Generate data
+    [y, Z_i, x, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype);
+
+    % Fit model
+    lme = fitlme(sim_data,'Y ~ x01 + (1 + x01|sid)', 'FitMethod', 'REML');
+    
+    [V_est, s2_est] = covarianceParameters(lme);
+
+    % Save estimates to check
+    fixedfx_hat(:, iteration) = fixedEffects(lme); % out.beta;
+
+    rfx_hat(:, iteration) = diag(V_est{1}); % out.betastar;
+
+    s2_within(:, iteration) = s2_est; % out.Sigma;
+
+    if mod(iteration, 100) == 0
+        toc
+    end
+
+end
+toc
+% Print a report of the output: Bias and variance of estimates
+
+% Calculate means, bias (deviations), and variances for estimates across
+% iterations
+
+fixedfxmean = mean(fixedfx_hat, 2);
+rfxmean = mean(rfx_hat, 2);
+s2mean = mean(s2_within, 2);
+
+fixedfxbias = fixedfxmean - [fixedint; fixedslope];   % estimate minus truth
+rfxbias = rfxmean - [randintvar; randslopevar];
+s2bias = s2mean - withinerr_std .^ 2;
+
+% Significance test for estimation bias
+% Does the model produce the true values on average?
+% A significant P-value here indicates systematic bias, which is bad for the model.
+
+devs = (fixedfx_hat - [fixedint; fixedslope])'; % iteration-by-iteration deviations
+[~, fixedfx_bias_p, ~, fixedfx_bias_stats] = ttest(devs);
+
+devs = (rfx_hat - [randintvar; randslopevar])'; % iteration-by-iteration deviations
+[~, rfx_bias_p, ~, rfx_bias_stats] = ttest(devs);
+
+devs = (s2_within - withinerr_std .^ 2)'; % iteration-by-iteration deviations (estimate minus truth)
+[~, s2_bias_p, ~, s2_bias_stats] = ttest(devs);
+
+% Variance of estimates across iterations
+% Lower is better
+
+fixedfx_err_var = var(fixedfx_hat, 0, 2);
+rfx_err_var = var(rfx_hat, 0, 2);
+s2_err_var = var(s2_within, 0, 2);
+
+% Print output
+uline = '_______________________________________________________________';
+disp(uline)
+disp('Bias and variance of model estimates compared with ground truth')
+disp(uline)
+
+t = table([fixedint; fixedslope], fixedfxmean, fixedfx_bias_stats.tstat', fixedfx_bias_p', fixedfx_err_var, 'VariableNames', {'Truth' 'Mean Est.' 'Bias t-stat' 'Bias p-val' 'Var of Est.'}, 'RowNames', {'Intercept' 'Slope'});
+disp('Fixed effects'); disp(t);
+
+t = table([randintvar; randslopevar], rfxmean, rfx_bias_stats.tstat', rfx_bias_p', rfx_err_var, 'VariableNames', {'Truth' 'Mean Est.' 'Bias t-stat' 'Bias p-val' 'Var of Est.'}, 'RowNames', {'Intercept' 'Slope'});
+disp('Random effects'); disp(t);
+
+t = table(withinerr_std .^ 2, s2mean, s2_bias_stats.tstat', s2_bias_p', s2_err_var, 'VariableNames', {'Truth' 'Mean Est.' 'Bias t-stat' 'Bias p-val' 'Var of Est.'}, 'RowNames', {'Error Sigma^2'});
+disp('Residual variance'); disp(t);
+##### SOURCE END #####
+-->
+</div></body></html>

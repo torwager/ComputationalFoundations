@@ -1,0 +1,124 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+    "http://www.w3.org/TR/html4/loose.dtd">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,IE=9,chrome=1"><meta name="generator" content="MATLAB 2026a"><style type="text/css">.rtcContent { padding: 30px; } .CodeBlock { background-color: #F5F5F5; margin: 10px 0 10px 0; }
+.S0 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 4px; padding: 6px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S1 { margin: 15px 10px 5px 4px; padding: 0px; line-height: 20.4px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 17px; font-weight: 700; text-align: left;  }
+.S2 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 0px none rgb(33, 33, 33); border-radius: 4px 4px 0px 0px; padding: 6px 45px 0px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S3 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 0px none rgb(33, 33, 33); border-bottom: 0px none rgb(33, 33, 33); border-radius: 0px; padding: 0px 45px 0px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S4 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 0px none rgb(33, 33, 33); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 0px 0px 4px 4px; padding: 0px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S5 { margin: 10px 10px 9px 4px; padding: 0px; line-height: 21px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 14px; font-weight: 400; text-align: left;  }</style></head><body><div class = rtcContent><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S0'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">function </span><span >[sig_table, bias_variance_table] = sim_mixedfx_fpr_power_bias(iter, m, n_i, p, b_g, s2, U_g, regressortype)</span></span></div></div></div><h3  class = 'S1' id = 'H_658F45CB' ><span>Run simulation</span></h3><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% iter = 500;</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >[fixedfx_hat, rfx_hat] = deal(zeros(2, iter));</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >s2_within = zeros(1, iter);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >tic</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">for </span><span >i = 1:iter</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >    </span><span style="color: rgb(0, 128, 19);">% Generate data</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >    [y, Z_i, x, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >    </span><span style="color: rgb(0, 128, 19);">% Fit model - Matlab LME</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >    [fixedfx_hat(:, i), rfx_hat(:, i), s2_within(:, i), pval(:, i), dfe(:, i), sig(:, i)] = </span><span style="color: rgb(14, 0, 255);">...</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >        matlabLMEstats(sim_data, b_g);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">if </span><span >mod(i, 100) == 0</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >        toc</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >toc</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >[sig_table, bias_variance_table] = get_sim_stats(b_g, U_g, s2, sig, iter, pval, dfe, fixedfx_hat, rfx_hat, s2_within);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end </span><span style="color: rgb(0, 128, 19);">% function</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S4'>&nbsp;</div></div></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">function </span><span >[fixedfx_hat, rfx_hat, s2_within, pval, dfe, sig] = matlabLMEstats(sim_data, b_g)</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Bundle everything model-specific here</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% The rest of the code can run on any model that returns these outputs</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Fit with REML. </span><span style="color: rgb(0, 128, 19);">fitlme's</span><span style="color: rgb(0, 128, 19);"> default is maximum likelihood (ML), which underestimates</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% the variance components when there are few participants and inflates false positives.</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >lme = fitlme(sim_data,</span><span style="color: rgb(167, 9, 245);">'Y ~ x01 + (1 + x01|sid)'</span><span >, </span><span style="color: rgb(167, 9, 245);">'FitMethod'</span><span >, </span><span style="color: rgb(167, 9, 245);">'REML'</span><span >);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >[V_est, s2_est] = covarianceParameters(lme);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Save estimates to check bias and variance</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >fixedfx_hat = fixedEffects(lme); </span><span style="color: rgb(0, 128, 19);">% out.beta;</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >rfx_hat = diag(V_est{1}); </span><span style="color: rgb(0, 128, 19);">% out.</span><span style="color: rgb(0, 128, 19);">betastar</span><span style="color: rgb(0, 128, 19);">;</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >s2_within = s2_est; </span><span style="color: rgb(0, 128, 19);">% out.Sigma;</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% P-values</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >test = anova(lme, </span><span style="color: rgb(167, 9, 245);">'DFMethod'</span><span >, </span><span style="color: rgb(167, 9, 245);">'Satterthwaite'</span><span >);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >pval = test.pValue;</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >dfe = test.DF2;</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% if b_g ~= 0, sig reflects power, and we need sign to match. </span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >sig = test.pValue &lt; 0.05 &amp; sign(fixedEffects(lme)) == sign(b_g);  </span><span style="color: rgb(0, 128, 19);">% P &lt; 0.05 and correct sign</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% if b_g = 0, sign reflects FPR, and does not need to match</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >sig(b_g == 0) = test.pValue(b_g == 0) &lt; 0.05;</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end </span><span style="color: rgb(0, 128, 19);">% </span><span style="color: rgb(0, 128, 19);">matlablme</span><span style="color: rgb(0, 128, 19);"> function</span></span></div></div><div class="inlineWrapper"><div  class = 'S4'>&nbsp;</div></div></div><div  class = 'S5'><span></span></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S0'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">function </span><span >[sig_table, bias_variance_table] = get_sim_stats(b_g, U_g, s2, sig, iter, pval, dfe, fixedfx_hat, rfx_hat, s2_within)</span></span></div></div></div><h3  class = 'S1'><span>Get power/FPR and DFE</span></h3><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >percent_pos = sum(sig, 2) ./ iter;  </span><span style="color: rgb(0, 128, 19);">% fpr or power, depending on whether b_g is 0 or not for a parameter.</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >mean_pval = mean(pval, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >mean_dfe = mean(dfe, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >sig_table = table(percent_pos, mean_pval, mean_dfe, </span><span style="color: rgb(167, 9, 245);">'VariableNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'percent_pos' 'mean_pval' 'mean_dfe'</span><span >}, </span><span style="color: rgb(167, 9, 245);">'RowNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'FixedInt' 'FixedSlope'</span><span >});</span></span></div></div><div class="inlineWrapper"><div  class = 'S4'>&nbsp;</div></div></div><h3  class = 'S1' id = 'H_62E4D9B4' ><span>Get Bias and variance of estimates</span></h3><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Calculate means, bias (deviations), and variances for estimates across</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% iterations</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >fixedfxmean = mean(fixedfx_hat, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >rfxmean = mean(rfx_hat, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >s2mean = mean(s2_within, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >fixedfxbias = (fixedfx_hat - b_g)';</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >rfxbias = (rfx_hat - diag(U_g))';</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >s2bias = (s2_within - s2)';</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Significance test for estimation bias</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Does the model produce the true values on average?</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% A significant P-value here indicates systematic bias, which is bad for the model.</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >[~, ~, ~, fixedfx_bias_stats] = ttest(fixedfxbias);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >[~, ~, ~, rfx_bias_stats] = ttest(rfxbias);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >[~, ~, ~, s2_bias_stats] = ttest(s2bias);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Variance of estimates across iterations</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Lower is better</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >fixedfx_err_var = var(fixedfx_hat, 0, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >rfx_err_var = var(rfx_hat, 0, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >s2_err_var = var(s2_within, 0, 2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Make output table</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >bias = [mean(fixedfxbias)'; mean(rfxbias)'; mean(s2bias)'];</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >bias_t = [fixedfx_bias_stats.tstat'; rfx_bias_stats.tstat'; s2_bias_stats.tstat'];</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >variance = [fixedfx_err_var; rfx_err_var; s2_err_var];</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span >bias_variance_table = table(bias, bias_t, variance, </span><span style="color: rgb(167, 9, 245);">'VariableNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'bias' 'bias_t' 'variance'</span><span >}, </span><span style="color: rgb(167, 9, 245);">'RowNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'FixedInt' 'FixedSlope' 'RandInt' 'RandSlope' 'ErrVar'</span><span >});</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S4'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end </span><span style="color: rgb(0, 128, 19);">% </span><span style="color: rgb(0, 128, 19);">getstats</span><span style="color: rgb(0, 128, 19);"> function</span></span></div></div></div>
+<br>
+<!-- 
+##### SOURCE BEGIN #####
+function [sig_table, bias_variance_table] = sim_mixedfx_fpr_power_bias(iter, m, n_i, p, b_g, s2, U_g, regressortype)
+% Run simulation
+
+
+% iter = 500;
+
+[fixedfx_hat, rfx_hat] = deal(zeros(2, iter));
+s2_within = zeros(1, iter);
+
+tic
+for i = 1:iter
+
+    % Generate data
+    [y, Z_i, x, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype);
+
+    % Fit model - Matlab LME
+    [fixedfx_hat(:, i), rfx_hat(:, i), s2_within(:, i), pval(:, i), dfe(:, i), sig(:, i)] = ...
+        matlabLMEstats(sim_data, b_g);
+
+    if mod(i, 100) == 0
+        toc
+    end
+
+end
+toc
+
+[sig_table, bias_variance_table] = get_sim_stats(b_g, U_g, s2, sig, iter, pval, dfe, fixedfx_hat, rfx_hat, s2_within);
+
+end % function
+
+
+
+
+%%
+function [fixedfx_hat, rfx_hat, s2_within, pval, dfe, sig] = matlabLMEstats(sim_data, b_g)
+% Bundle everything model-specific here
+% The rest of the code can run on any model that returns these outputs
+
+% Fit with REML. fitlme's default is maximum likelihood (ML), which underestimates
+% the variance components when there are few participants and inflates false positives.
+lme = fitlme(sim_data,'Y ~ x01 + (1 + x01|sid)', 'FitMethod', 'REML');
+
+[V_est, s2_est] = covarianceParameters(lme);
+
+% Save estimates to check bias and variance
+fixedfx_hat = fixedEffects(lme); % out.beta;
+rfx_hat = diag(V_est{1}); % out.betastar;
+s2_within = s2_est; % out.Sigma;
+
+% P-values
+test = anova(lme, 'DFMethod', 'Satterthwaite');
+pval = test.pValue;
+dfe = test.DF2;
+
+% if b_g ~= 0, sig reflects power, and we need sign to match. 
+sig = test.pValue < 0.05 & sign(fixedEffects(lme)) == sign(b_g);  % P < 0.05 and correct sign
+% if b_g = 0, sign reflects FPR, and does not need to match
+sig(b_g == 0) = test.pValue(b_g == 0) < 0.05;
+
+end % matlablme function
+
+%% 
+% 
+
+function [sig_table, bias_variance_table] = get_sim_stats(b_g, U_g, s2, sig, iter, pval, dfe, fixedfx_hat, rfx_hat, s2_within)
+% Get power/FPR and DFE
+
+percent_pos = sum(sig, 2) ./ iter;  % fpr or power, depending on whether b_g is 0 or not for a parameter.
+mean_pval = mean(pval, 2);
+mean_dfe = mean(dfe, 2);
+
+sig_table = table(percent_pos, mean_pval, mean_dfe, 'VariableNames', {'percent_pos' 'mean_pval' 'mean_dfe'}, 'RowNames', {'FixedInt' 'FixedSlope'});
+
+% Get Bias and variance of estimates
+
+% Calculate means, bias (deviations), and variances for estimates across
+% iterations
+
+fixedfxmean = mean(fixedfx_hat, 2);
+rfxmean = mean(rfx_hat, 2);
+s2mean = mean(s2_within, 2);
+
+fixedfxbias = (fixedfx_hat - b_g)';
+rfxbias = (rfx_hat - diag(U_g))';
+s2bias = (s2_within - s2)';
+
+% Significance test for estimation bias
+% Does the model produce the true values on average?
+% A significant P-value here indicates systematic bias, which is bad for the model.
+
+[~, ~, ~, fixedfx_bias_stats] = ttest(fixedfxbias);
+[~, ~, ~, rfx_bias_stats] = ttest(rfxbias);
+[~, ~, ~, s2_bias_stats] = ttest(s2bias);
+
+% Variance of estimates across iterations
+% Lower is better
+
+fixedfx_err_var = var(fixedfx_hat, 0, 2);
+rfx_err_var = var(rfx_hat, 0, 2);
+s2_err_var = var(s2_within, 0, 2);
+
+% Make output table
+bias = [mean(fixedfxbias)'; mean(rfxbias)'; mean(s2bias)'];
+bias_t = [fixedfx_bias_stats.tstat'; rfx_bias_stats.tstat'; s2_bias_stats.tstat'];
+variance = [fixedfx_err_var; rfx_err_var; s2_err_var];
+
+bias_variance_table = table(bias, bias_t, variance, 'VariableNames', {'bias' 'bias_t' 'variance'}, 'RowNames', {'FixedInt' 'FixedSlope' 'RandInt' 'RandSlope' 'ErrVar'});
+
+end % getstats function
+##### SOURCE END #####
+-->
+</div></body></html>

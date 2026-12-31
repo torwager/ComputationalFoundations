@@ -1,7 +1,6 @@
 ---
 marp: true
 theme: cdl-theme
-math: katex
 author: Contextual Dynamics Lab
 transition: fade 0.25s 
 ---

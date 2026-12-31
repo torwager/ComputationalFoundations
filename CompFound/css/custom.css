@@ -1,4 +1,16 @@
-iframe {
-    width: 100%;
-    height: 800px;
+/* Site-wide style additions for the Jupyter Book 2 (MyST) build.
+   Loaded through site.options.style in myst.yml. */
+
+/* Embedded MATLAB live-script pages (<iframe src=".../matlab_html/NAME.html">).
+   The theme draws every iframe in a short 5:3 box at 70% width; these pages are
+   long documents, so give them the full text width and a tall frame instead. */
+div:has(> iframe[src*="matlab_html/"]) {
+  width: 100% !important;
+  height: 800px;
+  padding-bottom: 0 !important;
+}
+iframe[src*="matlab_html/"] {
+  border: 1px solid #d1d5db !important;
+  border-radius: 6px;
+  background: #ffffff;
 }
