@@ -17,7 +17,7 @@ The goal: Assess whether pain changes with Pain Reprocessing Therapy treatment a
 The walkthrough below loads the dataset in Matlab and creates a simple version of the dataset we'll work with:
 **NOTE**:  You will need CANlab Core Tools (canlab.github.io) on your Matlab path to recreate the plots.
 
-<iframe src="matlab_html/Load_sample_Ashar_dataset.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/Load_sample_Ashar_dataset.html" width="100%" height="800px"></iframe>
 
 ## Activity:
 

@@ -2,3 +2,7 @@
 .ipynb_checkpoints/
 __pycache__/
 *.asv
+
+# Build output (Jupyter Book 2 writes to CompFound/_build; tools/assemble_site.py writes to dist)
+CompFound/_build/
+dist/

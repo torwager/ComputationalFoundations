@@ -8,7 +8,7 @@ Instead of organizing data in a "wide format" table with one row per participant
 
 [Download the Matlab live script](matlab_live/ashar_backpain_lme_example.mlx)
 
-<iframe src="matlab_html/ashar_backpain_lme_example.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/ashar_backpain_lme_example.html" width="100%" height="800px"></iframe>
 
 ## Sleepstudy dataset
 
@@ -24,7 +24,7 @@ We'll fit this 3 ways:
 
 [Download the Matlab live script](matlab_live/sleepstudy_lme_example.mlx)
 
-<iframe src="matlab_html/sleepstudy_lme_example.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/sleepstudy_lme_example.html" width="100%" height="800px"></iframe>
 
 ## Comparing output from different packages
 

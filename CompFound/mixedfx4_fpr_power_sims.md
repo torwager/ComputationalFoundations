@@ -129,7 +129,7 @@ Using these functions, we can now write a script that uses the functions to run 
 Download the live script:
 [mixedfx_sims_3_power_fpr.mlx](matlab_live/mixedfx_sims_3_power_fpr.mlx)
 
-<iframe src="matlab_html/mixedfx_sims_3_power_fpr.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/mixedfx_sims_3_power_fpr.html" width="100%" height="800px"></iframe>
 
 ### Questions
 1. How does fitlme perform in estimating fixed effects across sample size?  a. Are there biases? b. How do variance and power change across sample size?

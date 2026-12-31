@@ -2,39 +2,61 @@
 Psych 178, Computational Foundations for Neuroscience
 
 See the published version here:
-https://torwager.github.io/ComputationalFoundations/intro.html
+https://torwager.github.io/ComputationalFoundations/
 
 ## Building the book
 
-The book source is in `CompFound/` and is built with [Jupyter Book](https://jupyterbook.org) version 1.
+The book source is in `CompFound/` and is built with [Jupyter Book](https://jupyterbook.org) version 2. The configuration and table of contents are in `CompFound/myst.yml`.
+
+You need Python and [Node.js](https://nodejs.org) (version 20 or later).
 
 ```bash
 pip install -r CompFound/requirements.txt
-jupyter-book build CompFound
+cd CompFound
+jupyter book start
 ```
 
-The built site is written to `CompFound/_build/html/`; open `index.html` there to preview it.
+`jupyter book start` prints the address of a live preview (usually http://localhost:3000) and rebuilds as you edit. Two things do not show in this preview, because they are added when the site is assembled (below): the embedded MATLAB live-script pages, and forwarding from old page addresses.
 
-`requirements.txt` pins `jupyter-book<2`. Jupyter Book 2 is a different build system with a different config format, and this book's `_config.yml` and `_toc.yml` are written for version 1.
+To build and check the complete site exactly as it is published:
+
+```bash
+cd CompFound
+BASE_URL=/ComputationalFoundations jupyter book build --html
+cd ..
+python tools/assemble_site.py --out dist/ComputationalFoundations
+python -m http.server 8000 --directory dist
+```
+
+Then open http://localhost:8000/ComputationalFoundations/.
+
+Notebooks are not re-run during a build; the site shows the outputs stored in each `.ipynb` file.
 
 ## Publishing
 
-The published site is served from the `gh-pages` branch. After building, push the built HTML there:
+`.github/workflows/deploy.yml` builds the site on every push to `main` and publishes it to GitHub Pages. It also builds (without publishing) on each pull request, so a broken build shows up before merging.
 
-```bash
-pip install ghp-import
-ghp-import -n -p -f CompFound/_build/html
-```
+One-time setup: in the repository's **Settings > Pages**, set **Source** to **GitHub Actions**. Until that is done the workflow's publish step fails and the site keeps showing the last version pushed to the `gh-pages` branch.
+
+## Running code in the browser
+
+Python notebooks in the book can run in the reader's own browser, with no server and nothing to install (`jupyter: lite: true` in `myst.yml`). On a notebook page, click the power icon at the top right, wait for it to start (about a minute the first time), then run the cells from top to bottom.
+
+This works for notebooks that use only packages available in the browser (numpy, scipy, pandas, matplotlib, scikit-learn, statsmodels). Notebooks that download large models or need TensorFlow still have to be run on Colab or locally.
 
 ## MATLAB live scripts
 
 Several pages embed a MATLAB live script as a web page.
 
 - Live script sources are in `CompFound/matlab_live/` (`.mlx`).
-- Their HTML exports are in `CompFound/html_extra/matlab_html/`. Everything in `html_extra/` is copied as-is to the root of the built site (see `html_extra_path` in `_config.yml`), so a page embeds one with `<iframe src="matlab_html/NAME.html">`.
+- Their HTML exports are in `CompFound/html_extra/matlab_html/`. `tools/assemble_site.py` copies that folder to `matlab_html/` at the root of the published site, and a page embeds one with `<iframe src="/ComputationalFoundations/matlab_html/NAME.html" width="100%" height="800px"></iframe>`. The size of the frame is set in `CompFound/css/custom.css`.
 
 After editing a live script, re-export it from MATLAB (R2022a or later), with `CompFound` as the current folder:
 
 ```matlab
 export("matlab_live/NAME.mlx", "html_extra/matlab_html/NAME.html");
 ```
+
+## Old page addresses
+
+The site used to be built with Jupyter Book 1, which served each page as `NAME.html` (for example `glm2_param_inference.html`). Jupyter Book 2 serves the same page as `glm2-param-inference/`. `tools/assemble_site.py` writes a small forwarding page at every old address, so existing links and bookmarks still work. If you rename or remove a page, add its old address to the `RENAMED` table in that script.

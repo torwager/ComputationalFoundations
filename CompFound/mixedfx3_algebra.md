@@ -18,7 +18,7 @@ The live script below also reviews the main elements of the matrix algebra under
 
 [Download the Matlab live script](matlab_live/mixedfx_sims_1.mlx)
 
-<iframe src="matlab_html/mixedfx_sims_1.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/mixedfx_sims_1.html" width="100%" height="800px"></iframe>
 
 ## Activities
 

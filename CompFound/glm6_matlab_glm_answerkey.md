@@ -86,7 +86,7 @@ Functions prevent erroneous and confusing interactions with extraneous or missin
 
 [Download the Matlab live function](matlab_live/my_GLS.mlx)
 
-<iframe src="matlab_html/my_GLS.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/my_GLS.html" width="100%" height="800px"></iframe>
 
 The next steps towards making this function more robust would be to:
 - Add optional inputs with default values, conferring flexibility

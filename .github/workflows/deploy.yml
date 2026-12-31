@@ -1,0 +1,49 @@
+name: Build and deploy site
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  # The site is served at https://<owner>.github.io/<repository>/
+  BASE_URL: /${{ github.event.repository.name }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Jupyter Book
+        run: pip install -r CompFound/requirements.txt
+      - name: Build book
+        working-directory: CompFound
+        run: jupyter book build --html
+      - name: Assemble site (embedded MATLAB pages, old-address forwarding)
+        run: python tools/assemble_site.py --out dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  # Pull requests only build. Publishing happens on a push to main (or a manual run),
+  # and needs Settings > Pages > Source set to "GitHub Actions".
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

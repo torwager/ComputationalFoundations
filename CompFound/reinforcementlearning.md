@@ -33,7 +33,7 @@ Guest instructor: Aryan Yazdanpanah
 
 [Download the Matlab live script](matlab_live/CompFound_RL_intro.mlx)
 
-<iframe src="matlab_html/CompFound_RL_intro.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/CompFound_RL_intro.html" width="100%" height="800px"></iframe>
 
 ### Hands-on 2: Q-learning
 
@@ -63,7 +63,7 @@ Guest instructor: Aryan Yazdanpanah and Heejung
 
 [Download the Matlab live script](matlab_live/RL_pain_expectation.mlx)
 
-<iframe src="matlab_html/RL_pain_expectation.html" width="120%" height="800px"></iframe>
+<iframe src="/ComputationalFoundations/matlab_html/RL_pain_expectation.html" width="100%" height="800px"></iframe>
 
 (more-resources)=
 ## More resources
