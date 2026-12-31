@@ -55,11 +55,11 @@ X = \begin{bmatrix}
 \end{bmatrix}
 $$
 
-**Deviation contrast coding** codes for each group separately, with one group designated as the reference group. The means are subtracted from each set of contrast weights  
-*eye(4) - mean(eye(4))*
+**Simple coding** (also called simple effect coding, or centered dummy coding) codes for each group separately, with one group designated as the reference group. It is dummy coding with the mean subtracted from each column of codes  
+*c = eye(4) - mean(eye(4))*
 *c = c(:, 1:3)*
 The 4th group is the reference group.
-This is **not** an orthogonal set of codes, but the set together is orthogonal to the intercept, so the intercept will still be interpreted as the average outcome value.
+As with dummy coding, each $\hat{\beta}$ is the difference between one group's mean and the reference group's mean. The only thing that changes is the intercept: this is **not** an orthogonal set of codes, but the set together is orthogonal to the intercept, so the intercept is now the average of the group means rather than the mean of the reference group.
 
 $$
 X = \begin{bmatrix}
@@ -70,14 +70,30 @@ X = \begin{bmatrix}
 \end{bmatrix}
 $$
 
-**Difference coding** (or Reverse Helmert coding)
-In this coding system, each level is compared to the mean of the previous levels.
+**Deviation coding** (also called deviation effect coding) compares each group to the grand mean instead of to a reference group. This is the extension to $k$ groups of the 1 and -1 effect codes we used for two groups above.  
+*c = [eye(3); -1 -1 -1]*
+Each $\hat{\beta}$ is the difference between one group's mean and the average of all the group means. The 4th group does not get its own regressor; its deviation from the grand mean is minus the sum of the other three $\hat{\beta}$s.
+This is **not** an orthogonal set of codes, but the set together is orthogonal to the intercept, so the intercept is the average of the group means.
 
 $$
 X = \begin{bmatrix}
-1 & 0.5 & 0.33 \\
--1 & 0.5 & 0.33 \\
-0 & -1 & 0.33 \\
+1 & 0 & 0 \\
+0 & 1 & 0 \\
+0 & 0 & 1 \\
+-1 & -1 & -1 \\
+\end{bmatrix}
+$$
+
+These two are easy to confuse, because the same numbers appear in both, in different roles. The codes we enter as regressors are not the same thing as the weights on the group means that each $\hat{\beta}$ estimates (the contrast weights). With deviation coding, the first $\hat{\beta}$ estimates Group 1 minus the grand mean, which is $0.75\mu_1 - 0.25\mu_2 - 0.25\mu_3 - 0.25\mu_4$: these contrast weights are the first column of the simple coding matrix. With simple coding, the first $\hat{\beta}$ estimates $\mu_1 - \mu_4$, whose contrast weights $[1, 0, 0, -1]$ are the first column of the deviation coding matrix. The UCLA page linked below lists both the "regression coding" (what to enter as regressors) and the "contrast coding" (what is estimated) for each system.
+
+**Difference coding** (or Reverse Helmert coding)
+In this coding system, each level is compared to the mean of the previous levels. With the signs used here, each $\hat{\beta}$ is proportional to the mean of the previous levels minus the current level.
+
+$$
+X = \begin{bmatrix}
+1 & 1/2 & 1/3 \\
+-1 & 1/2 & 1/3 \\
+0 & -1 & 1/3 \\
 0 & 0 & -1 \\
 \end{bmatrix}
 $$

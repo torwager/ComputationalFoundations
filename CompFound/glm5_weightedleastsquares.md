@@ -12,11 +12,13 @@ The standard GLM equation assumes that errors are IID, $ \sigma^2I $, where $I$ 
 
 Generalized least squares is used in **robust regression**, **time series** models, and **mixed effects** models.
 
-We begin with a known covariance matrix $\Sigma$. In this case, the optimal solution is to project the cases onto the inverse of this matrix. Define $W = \Sigma^{-1}$. The diagonals of $W$ reflect the weights on the cases.  The off-diagonal elements reflect what is needed to "decorrelate" the observations (sometimes called "whitening" or "sphering", in the sense that "white noise" is uncorrelated).  
+We begin with an error covariance matrix $\Sigma = \sigma^2 V$. Here $V$ is known: it describes the relative variances of the errors and the correlations among them. $\sigma^2$ is an overall scale, which we estimate from the data. In this case, the optimal solution is to project the cases onto the inverse of $V$. Define $W = V^{-1}$. The diagonals of $W$ reflect the weights on the cases.  The off-diagonal elements reflect what is needed to "decorrelate" the observations (sometimes called "whitening" or "sphering", in the sense that "white noise" is uncorrelated).  
 
-The GLS solution minimizes the "decorrelated" SSE, which are projected onto a space defined by the inverse of the variance/covariance matrix of observations $\Sigma$:
+The GLS solution minimizes the "decorrelated" SSE, which are projected onto a space defined by $W$, the inverse of the known covariance structure $V$:
 
-$$ SSE = (y - X\beta)^T\Sigma^{-1}(y - X\beta) $$
+$$ SSE = (y - X\beta)^TW(y - X\beta) $$
+
+Using $\Sigma^{-1}$ in place of $W$ gives the same $\hat{\beta}$, because the two differ only by the constant $\sigma^2$.
 
 Given a design matrix $X$, a response vector $Y$, and a weight matrix $W$, the normal equations are:
 
@@ -32,7 +34,7 @@ $$
 \hat{\beta}_{GLS} = (X^T W X)^{-1} X^T W Y
 $$
 
-If $W = \Sigma^{-1}$, the inner multiplication by W is a whitening/sphering transformation, which transforms a set random variables with a known covariance matrix into a set of new variables whose covariance is the identity matrix, meaning that they are uncorrelated and each have variance 1.
+With $W = V^{-1}$, the inner multiplication by $W$ is equivalent to applying a whitening/sphering transformation $Q$, with $Q^TQ = W$ (see below), to both $X$ and $y$. Whitening transforms a set of random variables with a known covariance structure into a set of new variables whose covariance is proportional to the identity matrix, meaning that they are uncorrelated and have equal variance.
 
 ## Weighted Least Squares
 
@@ -40,7 +42,7 @@ A special case is **weighted least squares**, in which W is a diagonal matrix su
 
 If the errors are still assumed to be uncorrelated, but have unequal variance, then the optimal solution is to weight the observations by the inverse of their error variances. Weighting means that some observations have more influence on the regression slopes $\beta$ than others.
 
-Generally, weighting applies if the error variances of some cases are known and assumed to be different than those of other cases. Craig Aitken (1935) showed that when a weighted sum of squared residuals is minimized, $\hat{\beta}$ is the Best Linear Unbiased Estimate if each weight is equal to the reciprocal of the variance of the measurement. The best in this context is the minimum variance estimate.  Thus, if we knew the variance of the observations, weighting by their inverse (the **precision**) would give us the BLUE.
+Generally, weighting applies if the error variances of some cases are known and assumed to be different than those of other cases. Alexander Craig Aitken (1935) showed that when a weighted sum of squared residuals is minimized, $\hat{\beta}$ is the Best Linear Unbiased Estimate if each weight is equal to the reciprocal of the variance of the measurement. The best in this context is the minimum variance estimate.  Thus, if we knew the variance of the observations, weighting by their inverse (the **precision**) would give us the BLUE.
 
 This idea motivates the downweighting of outliers in **robust regression**, and the downweighting of low-precision groups of observations (e.g., low-precision subjects) in **mixed effects models**.
 
@@ -60,7 +62,7 @@ $$
 
 Where:
 - $\hat{e}$ is a vector of residuals
-- $W$ is the weight matrix, equal to the inverse covariance matrix $\Sigma^{-1}$
+- $W$ is the weight matrix, equal to $V^{-1}$, the inverse of the known covariance structure of the errors (so that $\Sigma = \sigma^2 V$)
 - $n$ is the number of observations
 - $p$ is the number of parameters estimated, including the intercept
 - $n-p$ is the error degrees of freedom
@@ -71,9 +73,9 @@ $$
 \text{Var}(\hat{\beta}_{GLS}) = \sigma^2(X^T W X)^{-1}
 $$
 
-There are multiple choices of Q. The important constraint is that $Q^TQ = W = \Sigma^{-1}$. Some choices are:
-1. Mahalanobis or ZCA whitening: $Q=\Sigma^{-1/2}$
-2. Cholesky whitening: $Q=L^T$, where $L$ is the Cholesky decomposition of $\Sigma^{-1}$
+There are multiple choices of Q. The important constraint is that $Q^TQ = W = V^{-1}$. Some choices are:
+1. Mahalanobis or ZCA whitening: $Q=V^{-1/2}$
+2. Cholesky whitening: $Q=L^T$, where $L$ is the Cholesky decomposition of $V^{-1}$
 3. PCA whitening
 
 A few more details are in [this paper](https://www.sciencedirect.com/science/article/abs/pii/S1053811905000364) on robust regression and pages on [WLS](https://en.wikipedia.org/wiki/Weighted_least_squares), GLS, whitening, and the Faraway book.
@@ -135,7 +137,7 @@ Generalized Estimating Equations (GEE): While not GLS in the strictest sense, GE
 
 ## GLS in Mixed Effects Models
 
-In mixed effects models, the error terms can have both fixed and random components. The random effects introduce correlation among the observations, and the variance of the residuals might change across levels of a grouping factor. GLS becomes particularly useful in this context.
+Mixed effects models include both fixed and random effects. The random effects introduce correlation among the observations, and the variance of the residuals might change across levels of a grouping factor. GLS becomes particularly useful in this context.
 
 When fitting mixed-effects models, the weights $W$ are used to adjust for this heteroscedasticity and correlation in the residuals. The weighted model gives more weight to observations with smaller variances (higher precision) and less weight to those with larger variances (lower precision).
 
@@ -148,11 +150,11 @@ The Gauss-Markov theorem is a fundamental result in the theory of linear regress
 
 The conditions or assumptions of the Gauss-Markov theorem are:
 
-1. Linearity: The relationship between the predictors and the response variable is linear.
-2. Independence: Observations are independent of each other.
-3. Homoscedasticity: The variance of the errors is constant across all levels of the independent variables.
-4. No endogeneity: The error terms are uncorrelated with the predictors.
-5. No measurement error: The independent variables are measured without error.
+1. Linearity: The response variable is a linear function of the parameters, plus error.
+2. Full rank: No predictor is a perfect linear combination of the others, so $X^TX$ is invertible.
+3. No endogeneity: The errors have mean zero and are unrelated to the predictors. (Measurement error in the predictors is one common way this is violated.)
+4. Homoscedasticity: The variance of the errors is constant across all observations.
+5. Uncorrelated errors: The errors of different observations are uncorrelated with one another. (Independent observations satisfy this.)
 
 It's important to note that the Gauss-Markov theorem does not require the errors to be normally distributed. However, for hypothesis testing and the construction of confidence intervals, the additional assumption of normally distributed errors is often made.
 
