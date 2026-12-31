@@ -44,6 +44,22 @@ Python notebooks in the book can run in the reader's own browser, with no server
 
 This works for notebooks that use only packages available in the browser (numpy, scipy, pandas, matplotlib, scikit-learn, statsmodels). Notebooks that download large models or need TensorFlow still have to be run on Colab or locally.
 
+## Tutorial code in MATLAB and Python
+
+The linear maps tutorials (`CompFound/linmaps1_…` to `linmaps7_…`) show every code block in two synced tabs, MATLAB and Python. The same code exists in three places, which need to be kept in step when you change it:
+
+- the tabs on the page (`CompFound/linmapsN_NAME.md`), which are static;
+- the MATLAB script, `CompFound/matlab_code/linmapsN_NAME.m`;
+- the Python lab notebook, `CompFound/labs/linmapsN_NAME_python.ipynb`, which is what runs in the browser.
+
+Lab notebooks are stored already run, with their outputs, because the site build does not run them. After editing one, re-run it before committing:
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace CompFound/labs/linmapsN_NAME_python.ipynb
+```
+
+Keep lab notebooks to numpy, scipy, pandas, matplotlib, scikit-learn and statsmodels, so that they run in the browser, and keep each cell to a few seconds. Each lab is listed in `myst.yml` as a child of its page.
+
 ## MATLAB live scripts
 
 Several pages embed a MATLAB live script as a web page.
