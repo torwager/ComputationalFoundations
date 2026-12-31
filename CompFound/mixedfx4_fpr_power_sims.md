@@ -107,6 +107,10 @@ For this, it's convenient to turn our previous script, which runs multiple itera
 
 Here are two functions. For convenience, one runs matlab's fitlme, and one runs glmfit_multilevel.  They are otherwise identical.
 
+```{note}
+The `fitlme` scripts on this page fit the model with restricted maximum likelihood, `fitlme(..., 'FitMethod', 'REML')`, and test the fixed effects with Satterthwaite degrees of freedom. Both choices matter when there are few participants. `fitlme`'s default is maximum likelihood (ML), which underestimates the variance components. With 5 participants, ML gave a false positive rate of 0.094 for the slope, even with Satterthwaite degrees of freedom, and REML gave 0.052. Comparing ML and REML yourself is a good activity: remove the `'FitMethod', 'REML'` option and run the simulation again.
+```
+
 [sim_mixedfx_fpr_power_bias_matlablme.mlx](matlab_live/sim_mixedfx_fpr_power_bias_matlablme.mlx)
 [sim_mixedfx_fpr_power_bias_glmfitmulti.mlx](matlab_live/sim_mixedfx_fpr_power_bias_glmfitmulti.mlx)
 
@@ -141,6 +145,8 @@ We can use these scripts with different models to compare the models.
 Here is some output comparing fitlme and glmfit_multilevel when all the assumptions hold:
 
 ![Comparison](images/fitlme_glmfitmulti_power_fpr_comp.png)
+
+*Note.* This figure was made with an earlier version of the scripts, in which `fitlme` used its default ML estimation. With the smallest samples, part of the excess false positive rate for `fitlme`, and part of its apparent advantage in power, comes from that choice. The scripts now use REML.
 
 Do they perform comparably?
 

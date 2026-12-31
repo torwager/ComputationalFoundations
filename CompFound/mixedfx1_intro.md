@@ -240,7 +240,14 @@ $$
 dfe = \frac{[tr(RV_K)]^2}{tr(RV_KRV_K)}
 $$
 
-With no filtering ($K = I$), this is Case 1. With whitening ($K = Q$), $V_K = I$ and the dfe is $n - p$, which is Case 2. Worsley and Friston (1995) introduced this form for fMRI time series, where $K$ was a temporal smoothing filter. It is not an alternative to the Satterthwaite approximation. It is the Satterthwaite approximation, applied to the residual sum of squares of a model with one variance parameter and a known correlation matrix.
+With no filtering ($K = I$), this is Case 1. With whitening ($K = Q$), $V_K = I$ and the dfe is $n - p$, which is Case 2. Worsley and Friston (1995) introduced this form for fMRI time series, where $K$ was a temporal smoothing filter.
+
+**The Worsley-Friston dfe is not an alternative to Satterthwaite.** It is the Satterthwaite approximation, applied to the residual sum of squares of a model with one variance parameter and a known correlation matrix. The two names give different numbers in practice only because they are used for different problems:
+
+- The Worsley-Friston form treats $V$ as known. The only thing estimated is one $\sigma^2$, from all $n$ observations, so the dfe is somewhat below $n - p$.
+- In a mixed model, $V$ is itself estimated, from several variance components. The same approximation, applied there, gives a dfe that is usually close to the number of participants, which is much smaller (see [When $V$ is estimated](#when-v-is-estimated) below).
+
+So the Worsley-Friston dfe is the larger (more generous) of the two, but only because it leaves out the uncertainty in $V$. It is appropriate when $V$ really is known or is estimated very precisely, and too generous otherwise.
 
 ```matlab
 % Matlab code
@@ -274,19 +281,60 @@ dfe_GLS2 = trace(R*VK)^2 / trace(R*VK*R*VK)
 
 For a two-sample t-test with unequal variances (Welch's t-test), the same idea gives the familiar Welch-Satterthwaite dfe. See [Satterthwaite correction for degrees of freedom](satterthwaite.md).
 
+(when-v-is-estimated)=
 ### When $V$ is estimated
 
-Everything above assumes that $V$ is known. Usually it is not. Its parameters are estimated from the same data, and treating the estimate as if it were the true $V$ ignores a source of uncertainty. Whether that matters depends on the model.
+Everything above assumes that $V$ is known. Usually it is not. Its parameters are estimated from the same data, and treating the estimate as if it were the true $V$ ignores a source of uncertainty. The result is too many false positives, and the problem is worse when the sample is small. How much it matters, and what to do about it, depends on the model.
 
 **Mixed models.** In a mixed model, $V$ is built from several variance components: the variances and covariances of the random effects, and the residual variance. All of them are estimated. There is no single $\sigma^2$ multiplying a known matrix, so Case 2 does not apply, and $n - p$ is not the right dfe. For mixed models, the Satterthwaite approximation (or another correction) is needed.
 
 The reason is that the standard error of a fixed effect depends mainly on the variance components for the random effects that vary with it. For example, the standard error of a within-person effect that has a random slope depends mostly on the between-person variance of that slope. That variance is estimated from $m$ participants, not from $n$ observations, so the dfe is close to $m - 1$. With 5 participants and 20 observations each, $n - p$ is 98, but the correct dfe is 4.
 
-Mixed-model software applies the Satterthwaite equation to the estimated variance of each fixed effect or contrast (Giesbrecht & Burns, 1985; Fai & Cornelius, 1996; Kuznetsova et al., 2017). The variance of a contrast, $c^T(X^T\hat{V}^{-1}X)^{-1}c$, is a function of the estimated variance components. Its own sampling variance is approximated from the sampling variances and covariances of those estimates, and the dfe is, as before, two times the square of the estimated variance, divided by its sampling variance. Each fixed effect can therefore have a different dfe. This is what `lmerTest` does in R, and what the `'DFMethod', 'satterthwaite'` option does in Matlab's `fitlme`. Note that Matlab's default is the residual dfe, $n - p$.
+**The Satterthwaite dfe for a mixed model.** Mixed-model software applies the Satterthwaite equation to the estimated variance of each fixed effect or contrast (Giesbrecht & Burns, 1985; Fai & Cornelius, 1996). Collect the variance components in a vector $\theta$. The variance of a contrast $c$ of the fixed effects is a function of them:
 
-The Kenward-Roger method (Kenward & Roger, 1997) goes one step further. An estimated $V$ makes the fixed effects themselves more variable than $(X^T\hat{V}^{-1}X)^{-1}$ implies (Kackar & Harville, 1984). Kenward-Roger inflates the standard errors to account for this, and then calculates a Satterthwaite-type dfe. It is available in the `pbkrtest` package for R.
+$$
+f(\theta) = c^T \left( X^T V(\theta)^{-1} X \right)^{-1} c
+$$
 
-In simulations with 5 participants and 20 observations each, using $n - p$ gave false positive rates of 0.09 to 0.12 at a nominal 0.05. With the Satterthwaite approximation and REML estimation, the rate was 0.05. See [Mixed effects simulations: what they show](mixedfx5_sim_results.md).
+We only have the estimate $f(\hat{\theta})$, and it has sampling variability because $\hat{\theta}$ does. Let $g$ be the gradient of $f$ with respect to $\theta$, evaluated at $\hat{\theta}$, and let $A$ be the covariance matrix of $\hat{\theta}$, which comes from the curvature of the REML likelihood. Then the sampling variance of $f(\hat{\theta})$ is approximately $g^T A g$, and the dfe is, as before, two times the squared mean divided by the variance:
+
+$$
+dfe = \frac{2 f(\hat{\theta})^2}{g^T A g}
+$$
+
+Three things to note:
+
+- Each fixed effect or contrast has its own dfe, and the dfe is usually not a whole number.
+- The method changes only the dfe. The estimates and their standard errors are the same as without it.
+- This is the method implemented by the `lmerTest` package in R (Kuznetsova et al., 2017), for models fit with `lmer` in the `lme4` package (Bates et al., 2015), and by the `'DFMethod', 'satterthwaite'` option in Matlab's `fitlme`. They are the same approximation, so the two programs should agree when they fit the same model with the same estimation method. As a check, coding the equation above by hand reproduced the dfe from `fitlme` to four decimal places (9.2937 for the intercept and 5.1541 for the slope, in a simulated dataset with 10 participants, where the residual dfe is 179).
+
+```matlab
+% Matlab code
+lme = fitlme(tbl, 'y ~ x + (1 + x | id)', 'FitMethod', 'REML');
+anova(lme, 'DFMethod', 'satterthwaite')                          % F-tests
+[beta, names, stats] = fixedEffects(lme, 'DFMethod', 'satterthwaite');   % t-tests, with stats.DF
+```
+
+```r
+# R code
+library(lmerTest)     # loads lme4, and adds Satterthwaite dfe and P-values to summary() and anova()
+fit <- lmer(y ~ x + (1 + x | id), data = d, REML = TRUE)
+summary(fit)
+```
+
+Two defaults in Matlab need to be changed. Its default dfe is the residual dfe, $n - p$, and its default estimation method is maximum likelihood (ML).
+
+**Use REML, not ML, when there are few participants.** The Satterthwaite dfe does not fix a second problem. ML estimates of the variance components are biased downward, because they do not account for the degrees of freedom used up by the fixed effects. With $m$ participants, the standard errors of the fixed effects are too small by a factor of about $\sqrt{(m-1)/m}$. Restricted maximum likelihood (REML) corrects this. `lmer` uses REML by default, but `fitlme` uses ML, so add `'FitMethod', 'REML'`. In simulations with 5 participants and 20 observations each, the false positive rate for a within-person slope at a nominal 0.05 was:
+
+| Estimation | dfe | False positive rate |
+|---|---|---|
+| ML (the `fitlme` default) | Satterthwaite | 0.094 |
+| REML | Satterthwaite | 0.052 |
+| REML | Residual, $n - p$ (the `fitlme` default) | 0.123 |
+
+*Note.* 1,000 simulated datasets per row, with random intercepts and slopes and no true fixed effects. The inflation shrinks as participants are added: with 20 participants the three rates were 0.050, 0.037, and 0.059. See [Mixed effects simulations: what they show](mixedfx5_sim_results.md). For `lmer`, Luke (2017) found that false positive rates were closest to 0.05 with REML and Satterthwaite or Kenward-Roger dfe.
+
+**Kenward-Roger.** The Kenward-Roger method (Kenward & Roger, 1997) goes one step further. An estimated $V$ makes the fixed effects themselves more variable than $(X^T\hat{V}^{-1}X)^{-1}$ implies (Kackar & Harville, 1984). Kenward-Roger inflates the standard errors to account for this, and then calculates a Satterthwaite-type dfe. It is available in the `pbkrtest` package for R.
 
 **A single correlation parameter in a time series.** If $V$ has one or a few parameters, such as the autocorrelation in a time series, a common practice is to estimate them, whiten the data with the estimate, and use $n - p$ as in Case 2. This inflates the false positive rate. The inflation is larger when $n$ is small, and much larger for predictors that change slowly. In simulations with a true autocorrelation of 0.5, estimated from the OLS residuals, the false positive rates at a nominal 0.05 were:
 
@@ -298,9 +346,13 @@ In simulations with 5 participants and 20 observations each, using $n - p$ gave 
 | 80 | 0.08 | 0.08 | 0.05 |
 | 160 | 0.07 | 0.07 | 0.05 |
 
-With the true autocorrelation, the rate was 0.05 in every case. Most of the inflation comes from bias, not from the dfe: in a short series, the autocorrelation estimated from residuals is too small (0.26 on average, instead of 0.5, with $n = 20$ and a linear trend), so the data are not whitened enough. A smaller dfe alone does not fix this. Remedies are to use a less biased estimate of the correlation (for example from REML), to estimate it from much more data than a single series (in fMRI, it is often pooled over many voxels), or to use resampling methods to obtain P-values.
+*Note.* False positive rates at a nominal 0.05 for a test of one predictor, in simulated time series with AR(1) errors (autocorrelation 0.5) and no true effect. The autocorrelation was estimated from the residuals of an ordinary least squares fit, the data and design were whitened with that estimate, and the test used $n - p$ dfe, as if $V$ were known. The predictor was a linear trend, a block design, or independent random values. When the true autocorrelation was used in place of the estimate, the rate was 0.05 in every cell.
+
+**Most of the inflation comes from bias, not from the dfe.** In a short series, the autocorrelation estimated from residuals is too small (0.26 on average, instead of 0.5, with $n = 20$ and a linear trend), so the data are not whitened enough. A smaller dfe alone does not fix this. Remedies are to use a less biased estimate of the correlation (for example from REML), to estimate it from much more data than a single series (in fMRI, it is often pooled over many voxels), or to use resampling methods to obtain P-values.
 
 ### References
+
+Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting linear mixed-effects models using lme4. *Journal of Statistical Software, 67*(1), 1-48. https://doi.org/10.18637/jss.v067.i01
 
 Fai, A. H.-T., & Cornelius, P. L. (1996). Approximate F-tests of multiple degree of freedom hypotheses in generalized least squares analyses of unbalanced split-plot experiments. *Journal of Statistical Computation and Simulation, 54*(4), 363-378. https://doi.org/10.1080/00949659608811740
 
@@ -311,6 +363,8 @@ Kackar, R. N., & Harville, D. A. (1984). Approximations for standard errors of e
 Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed effects from restricted maximum likelihood. *Biometrics, 53*(3), 983-997. https://doi.org/10.2307/2533558
 
 Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017). lmerTest package: Tests in linear mixed effects models. *Journal of Statistical Software, 82*(13), 1-26. https://doi.org/10.18637/jss.v082.i13
+
+Luke, S. G. (2017). Evaluating significance in linear mixed-effects models in R. *Behavior Research Methods, 49*(4), 1494-1502. https://doi.org/10.3758/s13428-016-0809-y
 
 Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. *Biometrics Bulletin, 2*(6), 110-114. https://doi.org/10.2307/3002019
 

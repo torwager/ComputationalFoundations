@@ -163,6 +163,14 @@ The conditions or assumptions of the Gauss-Markov theorem are:
 - **Simultaneity, or reverse causation.** The outcome also affects the predictor, so whatever influences the outcome, including the error, feeds back into the predictor.
 - **Selection.** Whether an observation is included in the sample depends on the outcome.
 
+**Which way is the bias?** It can go in either direction, so endogeneity does not always mean more false positives. The direction depends on the sign of the correlation between the predictor and the error:
+
+- With an omitted variable $z$, the estimated slope for $x$ is shifted by (the effect of $z$ on the outcome) $\times$ (the slope of $z$ regressed on $x$). If those two have the same sign, the slope for $x$ is pushed upward. If they have opposite signs, it is pushed downward, and a real effect can be hidden or even reversed. For example, with a true slope of 0.3, an omitted variable with an effect of 0.5, and a correlation of +0.5 or -0.5 between $x$ and $z$, the estimated slope is 0.55 or 0.05.
+- Random measurement error in a single predictor always biases its slope toward zero, which reduces power and does not create false positives for that predictor.
+- Measurement error in a *covariate* is different. A noisy covariate removes only part of the variable it is meant to control for, and the rest is credited to the other predictors that are correlated with it. This does inflate false positives, and the inflation grows with sample size (Westfall & Yarkoni, 2016). In a simulation with 200 observations, a predictor with no effect, and a covariate correlated 0.5 with it, the false positive rate for the predictor was 0.06 when the covariate was measured perfectly, 0.12 when its reliability was 0.8, and 0.30 when its reliability was 0.6.
+
+In practice, the direction is known only if you know the signs of the relationships with whatever was left out, which is usually what is in doubt.
+
 Randomly assigning the values of a predictor, as in an experiment, guarantees that it is exogenous. With observational predictors, this assumption cannot be verified from the data alone.
 
 It's important to note that the Gauss-Markov theorem does not require the errors to be normally distributed. However, for hypothesis testing and the construction of confidence intervals, the additional assumption of normally distributed errors is often made.
@@ -172,3 +180,5 @@ One of the Gauss-Markov assumptions is the homoscedasticity of errors. When this
 ## References
 
 Aitken, A. C. (1936). On least squares and linear combination of observations. *Proceedings of the Royal Society of Edinburgh, 55*, 42-48. https://doi.org/10.1017/S0370164600014346
+
+Westfall, J., & Yarkoni, T. (2016). Statistically controlling for confounding constructs is harder than you think. *PLoS ONE, 11*(3), e0152719. https://doi.org/10.1371/journal.pone.0152719

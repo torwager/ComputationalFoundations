@@ -20,23 +20,21 @@ The CANlab functions are in [CANlab Core Tools](https://github.com/canlab/Canlab
 
 ## Things to know before interpreting the output
 
-Checking the scripts turned up four points that affect how their output should be read.
+Four points affect how the output of the scripts should be read.
 
-**1. `fitlme` uses maximum likelihood (ML) by default, not REML.** The scripts call `fitlme(sim_data, 'Y ~ x01 + (1 + x01|sid)')` with no fitting option. ML estimates of variance components are biased downward, because they do not account for the degrees of freedom used by the fixed effects. With $m$ participants, the standard errors of the fixed effects are too small by a factor of about $\sqrt{(m-1)/m}$. This inflates the false positive rate when $m$ is small, and makes `fitlme` look more powerful than it is. To use restricted maximum likelihood, add `'FitMethod', 'REML'`.
+**1. The scripts fit `fitlme` with REML, which is not its default.** They call `fitlme(sim_data, 'Y ~ x01 + (1 + x01|sid)', 'FitMethod', 'REML')`. Without that option, `fitlme` uses maximum likelihood (ML). ML estimates of variance components are biased downward, because they do not account for the degrees of freedom used by the fixed effects. With $m$ participants, the standard errors of the fixed effects are too small by a factor of about $\sqrt{(m-1)/m}$. This inflates the false positive rate when $m$ is small, and makes `fitlme` look more powerful than it is. Earlier versions of these scripts used the ML default, and the table below shows the difference.
 
 **2. The default degrees of freedom in `fitlme` are the residual degrees of freedom, $n - p$.** The scripts ask for the Satterthwaite approximation with `anova(lme, 'DFMethod', 'Satterthwaite')`, which is the right choice. The table below shows what happens without it.
 
-**3. In the `glmfit_multilevel` version, the rows labeled RandInt and RandSlope are not estimates of the random-effect variances.** They are `stats.var`, the variance across participants of the first-level estimates. That is the sum of the true between-person variance and the within-person sampling variance of each estimate. The script compares it with the between-person variance alone, so it shows a positive "bias" (about 1.5 with the settings in the scripts), which is expected. The ErrVar row is empty (NaN) for this model.
+**3. In the `glmfit_multilevel` version, the rows labeled VarOfEstInt and VarOfEstSlope are not estimates of the random-effect variances.** They are `stats.var`, the variance across participants of the first-level estimates. That is the sum of the true between-person variance and the within-person sampling variance of each estimate. The script compares it with the between-person variance alone, so it shows a positive "bias" (about 1.5 with the settings in the scripts), which is expected. With the `'weighted'` option, `stats.var` is in weight-scaled units and cannot be compared with the true variances at all. The ErrVar row is empty (NaN) for this model.
 
-**4. In the two `mixedfx_sims_2` scripts, the residual variance deviation has the opposite sign from the others.** It is calculated as truth minus estimate, where the others are estimate minus truth. A negative bias t-statistic in that row means an overestimate.
-
-Also note that power is counted as the proportion of results that are significant *and* have the correct sign.
+**4. Bias is always estimate minus truth.** A positive bias t-statistic means an overestimate. Power is counted as the proportion of results that are significant *and* have the correct sign.
 
 ## False positive rates with few participants
 
 The table shows false positive rates for the settings used in `mixedfx_sims_3_power_fpr` ($n_i = 20$, $\sigma^2 = 25$, random-effect variances of 3 and 9), with all true fixed effects set to zero. Each cell shows the rate for the intercept and for the slope, from 1,000 simulated datasets. The nominal rate is 0.05, and rates between about 0.036 and 0.064 are consistent with it.
 
-| Participants ($m$) | ML, Satterthwaite (as in the scripts) | REML, Satterthwaite | REML, residual df | Two-stage summary statistics |
+| Participants ($m$) | ML, Satterthwaite (the `fitlme` default method) | REML, Satterthwaite | REML, residual df | Two-stage summary statistics |
 |---|---|---|---|---|
 | 5 | 0.078, 0.094 | 0.047, 0.052 | 0.092, 0.123 | 0.046, 0.055 |
 | 10 | 0.066, 0.066 | 0.056, 0.049 | 0.081, 0.075 | 0.058, 0.049 |
@@ -46,7 +44,7 @@ The table shows false positive rates for the settings used in `mixedfx_sims_3_po
 - With ML, the standard errors were 0.898, 0.946, and 0.972 times those of the two-stage approach, which matches $\sqrt{(m-1)/m}$ = 0.894, 0.949, and 0.975. The slope variance, whose true value is 9, was estimated as 7.1, 8.0, and 8.5 on average with ML, and 9.2, 9.0, and 9.0 with REML.
 - With residual degrees of freedom ($n - p$, which is 98 when $m = 5$), the false positive rate is two to two and a half times too high with 5 participants. The data contain only 5 independent estimates of each person's slope, and the test must reflect that. See [Degrees of freedom in mixed models](mixedfx1_intro.md#degrees-of-freedom-in-mixed-models).
 
-This has a consequence for comparing models. In these simulations, `fitlme` as called in the scripts had higher "power" than the two-stage approach with 5 participants (0.56 against 0.43 for the slope). But the estimates from the two methods were almost identical, with the same variance across datasets. The difference in power came from the inflated false positive rate, not from better estimates. Comparing power between methods only makes sense when their false positive rates are equal (see [ROC curves](roc_error_rates.md)).
+This has a consequence for comparing models. In these simulations, `fitlme` with its default ML estimation had higher "power" than the two-stage approach with 5 participants (0.56 against 0.43 for the slope). But the estimates from the two methods were almost identical, with the same variance across datasets. The difference in power came from the inflated false positive rate, not from better estimates. Comparing power between methods only makes sense when their false positive rates are equal (see [ROC curves](roc_error_rates.md)).
 
 ## Is the two-stage summary statistics approach less powerful?
 
@@ -76,12 +74,79 @@ The table below shows what happens when these conditions are relaxed. It reports
 
 With unequal n and small between-person variance, but equal error variance, a mixed model fit with `fitlme` did about as well as precision weighting, and both did better than equal weights (standard deviations of 0.308, 0.314, and 0.352, from 1,500 datasets). When the error variance differed across participants, `fitlme` did somewhat worse than precision weighting (0.370 against 0.328, from 600 datasets). `fitlme` assumes one residual variance for everyone, whereas the two-stage approach estimates a separate one for each participant.
 
+## When does the difference in power reach 10 points?
+
+The table above samples a few conditions. This section maps the whole surface. Two quantities control how much power the simple two-stage approach gives up:
+
+- **How much participants differ in precision.** This is measured here by the ratio of the largest to the smallest within-person sampling variance $v_i$ across participants.
+- **The between-person variance relative to the within-person sampling variance,** $\tau^2 / \bar{v}$, where $\bar{v}$ is the mean of the $v_i$.
+
+### What the theory says
+
+With equal weights, the variance of the estimated population slope is $(\tau^2 + \bar{v})/m$. With the best possible weights, it is $1 / \sum_i (\tau^2 + v_i)^{-1}$. The ratio of the two is
+
+$$
+\frac{\text{variance with equal weights}}{\text{variance with optimal weights}} = \frac{\text{arithmetic mean of } (\tau^2 + v_i)}{\text{harmonic mean of } (\tau^2 + v_i)}
+$$
+
+The two means are equal when all of the $v_i$ are equal, and nearly equal when $\tau^2$ is large compared with the $v_i$. For a t-test with 19 error degrees of freedom, raising power from 80% to 90% takes a variance ratio of 1.34 (a standard error 16% larger for the two-stage approach). Raising it from 50% to 60% takes a ratio of 1.28. So a rough rule is: **the two approaches differ by 10 points of power or more when the arithmetic mean of the total variances is at least 1.3 times their harmonic mean.** You can check this in your own data from the first-level estimates and their standard errors:
+
+```matlab
+% Matlab code
+% b: one slope estimate per participant.  se: the standard error of each one.
+v = se .^ 2;                                 % within-person sampling variances
+tau2 = max(0, var(b) - mean(v));             % between-person variance (method of moments)
+variance_ratio = mean(tau2 + v) / harmmean(tau2 + v)
+```
+
+This is an upper bound on what any method can gain, because it assumes that the variances are known.
+
+### Simulation
+
+The simulation has 20 participants, a two-condition within-person predictor, and random intercepts and slopes. The effect size is held constant: the population slope divided by the standard deviation of the per-person slope estimates is 0.66 in every cell, which gives the two-stage test 80% power. Each cell has 2,000 simulated datasets with a true effect and 2,000 without one. Precision was made unequal in two different ways:
+
+- **Unequal numbers of observations.** Every participant has the same residual variance, but a different number of observations (for example, 8 to 68 for a ratio of 8, and 6 to 186 for a ratio of 32).
+- **Unequal residual variances.** Every participant has 20 observations, but a different residual variance (noisier data for some people than for others).
+
+Three results are shown for each: the theoretical upper bound, a mixed model (`fitlme` with REML and Satterthwaite degrees of freedom), and the two-stage approach with precision weights (`glmfit_multilevel` with the `'weighted'` option).
+
+![Power surface](images/mixedfx_power_surface.png)
+
+*Note.* Each cell shows power minus the power of the two-stage summary statistics approach, in percentage points, rounded. Blue means more power than two-stage, and red means less. Outlined cells differ by 10 points or more after rounding. Rows are the ratio of the largest to the smallest sampling variance, and columns are the between-person variance divided by the mean within-person sampling variance. The differences have a standard error of about 1 point or less. Simulation code: [sim_power_surface_mixedfx_vs_twostage.m](matlab_code/sim_power_surface_mixedfx_vs_twostage.m).
+
+**When participants differ in the number of observations, the mixed model comes close to the upper bound.** It gained 10 points or more when:
+
+| Largest / smallest sampling variance | Between-person variance / mean within-person sampling variance |
+|---|---|
+| 8 | 0 |
+| 16 | 1/4 or less |
+| 32 | 1/2 or less |
+
+With a four-fold difference in precision or less, the gain was never more than 4 points. When the between-person variance was at least as large as the mean within-person sampling variance (a ratio of 1 or more), the gain was never more than 6 points, even with a 32-fold difference in precision. For comparison, the ratio in the course scripts is about 6.
+
+**When participants differ in residual variance, a standard mixed model gains nothing.** Its power was 0 to 3 points *lower* than the two-stage approach in every cell. `fitlme` assumes that all participants share one residual variance. When everyone has the same number of observations, it therefore gives everyone the same weight, exactly as the two-stage approach does. The information that some participants are noisier than others is not used. The precision-weighted two-stage approach estimates a separate residual variance for each participant, so it does use it. It gained 10 points or more with a 16-fold difference in precision and a variance ratio of 1/8 or less, and with a 32-fold difference and a variance ratio of 1/4 or less. A mixed model can do the same only if it estimates a separate residual variance for each participant. `fitlme` does not do this (it accepts known observation weights through its `'Weights'` option, but does not estimate them). In R, `nlme::lme` does, with `weights = varIdent(form = ~ 1 | id)`.
+
+**False positive rates.** The two-stage approach had false positive rates between 0.04 and 0.06 in every cell. The mixed model ranged from 0.028 to 0.062. It was conservative (0.03 to 0.04) when the true between-person variance was zero, which is why it has up to 2 points less power than two-stage when precision is equal and the between-person variance is small. The precision-weighted approach ranged from 0.018 to 0.062, and was conservative when precision was very unequal and the between-person variance was small. Using $m - 1$ error degrees of freedom with the same weights brought it closer to the nominal rate (0.037 to 0.065) and to the upper bound. With unequal residual variances, that version gained 10 points or more at a ratio of 16 with a variance ratio of 1/4 or less, and at 32 with 1/2 or less.
+
+**Other settings.** These thresholds depend only weakly on the sample size and on the power of the reference test. Calculated from the upper bound:
+
+| Between-person variance / mean within-person sampling variance | 0 | 1/8 | 1/4 | 1/2 | 1 |
+|---|---|---|---|---|---|
+| 20 participants, two-stage power 80% | 6 | 8 | 11 | 24 | more than 200 |
+| 20 participants, two-stage power 50% | 5 | 7 | 9 | 17 | 90 |
+| 40 participants, two-stage power 80% | 6 | 9 | 12 | 26 | more than 200 |
+
+*Note.* Entries are the smallest ratio of largest to smallest sampling variance at which optimal weighting gains 10 points of power, with sampling variances spread evenly on a log scale across participants. With a variance ratio of 2 or more, a 10-point gain is not reached at any spread.
+
+The shape of the spread matters too. A few very noisy participants cost more than an even spread with the same range. If 4 of 20 participants have 10 times the sampling variance of the rest, the ratio of arithmetic to harmonic mean is 2.3 with no between-person variance, 1.7 when the between-person variance is 1/4 of the mean sampling variance, and 1.3 when the two are equal. The first two are well above the threshold of about 1.3, and the third is at it.
+
 ## Summary
 
 - Use REML, not ML, when the number of participants is small, and use Satterthwaite (or Kenward-Roger) degrees of freedom. In Matlab: `fitlme(..., 'FitMethod', 'REML')` and `anova(lme, 'DFMethod', 'Satterthwaite')`.
 - Check that the false positive rate is at its nominal level before comparing power across methods.
 - With balanced data, the two-stage summary statistics approach gives the same fixed-effect estimates and tests as a correctly fit mixed model.
-- Its cost appears when participants differ in how precisely their effects are estimated *and* the between-person variance is not large relative to the within-person sampling variance. In that case, a mixed model or a precision-weighted second level has more power.
+- Its cost appears when participants differ in how precisely their effects are estimated *and* the between-person variance is not large relative to the within-person sampling variance. As a guide, with sampling variances spread evenly across participants, expect a difference of 10 points of power or more when they differ by 8-fold and there is almost no between-person variance, by 16-fold and the between-person variance is up to a quarter of the mean within-person sampling variance, or by 32-fold and it is up to half. When the between-person variance is as large as the mean within-person sampling variance, the difference stays below about 6 points.
+- Which method recovers that power depends on why precision differs. If participants differ in the number of observations, a mixed model recovers it. If they differ in how noisy their data are, a standard mixed model does not, and precision weighting (or a mixed model with a separate residual variance for each participant) is needed.
 
 ## References
 

@@ -30,6 +30,10 @@ We'll fit this 3 ways:
 
 Let's identify some key corresponding output in each model.
 
+```{note}
+The packages have different defaults. `lmer` estimates the model with restricted maximum likelihood (REML). Matlab's `fitlme` uses maximum likelihood (ML) unless you add `'FitMethod', 'REML'`, and it reports residual degrees of freedom unless you ask for `'DFMethod', 'satterthwaite'`. Expect small differences in the variance components, standard errors, and P-values across packages for that reason alone. With few participants the differences are not small: in simulations with 5 participants, the false positive rate for a slope was 0.094 with ML and 0.052 with REML, both with Satterthwaite degrees of freedom. See [Degrees of freedom in mixed models](mixedfx1_intro.md#degrees-of-freedom-in-mixed-models).
+```
+
 ### fitlme
 ![sleepstudylme](images/sleepstudy_matlablme_1.png)
 ![sleepstudylme](images/sleepstudy_matlablme_2.png)
