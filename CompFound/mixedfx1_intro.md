@@ -20,7 +20,7 @@ As with any GLM, we would like to estimate and make inferences about the populat
 
 We model these in the design matrix, $X$.
 
-Effects whose levels we would like to generalize over when making inferences on the fixed effects must be modeled in the error structure, $\Sigma$. These are **random effects**. We estimate parameters for **variance components**--generally, one for residual variance $\sigma^2$ and a series of parameters reflecting the variances and covariances across observations from the same group. In the example above, Item would be modeled as fixed (estimated with $\hat\beta$), and Group would be random (estimated with $\hat{U}$ below).
+Effects whose levels we would like to generalize over when making inferences on the fixed effects must be modeled in the error structure, $\Sigma$. These are **random effects**. We estimate parameters for **variance components**--generally, one for residual variance $\sigma^2$ and a series of parameters reflecting the variances and covariances across observations from the same group. Each variance component describes one source of random variation. With repeated measures on each participant, the residual variance is the *within-person* variance, and the variances of the random intercepts and slopes are *between-person* variances. If the data have more levels (for example, trials within sessions within participants within sites), there are variance components for each level. In the example above, Item would be modeled as fixed (estimated with $\hat\beta$), and Group would be random (estimated with $\hat{U}$ below).
 
 $\Sigma$ is structured so that errors on observations from the same groups may be correlated. In the OLS case, $\Sigma=\sigma^2I$. In the general mixed effects case, the diagonal elements may be unequal across blocks of observations, reflecting different error variances across different groups or subsamples. The off-diagonal elements will reflect error covariance among observations collected from the same groups.  We model this structure by estimating parameters reflecting these covariances.
 
@@ -141,16 +141,40 @@ Two ways to obtain P-values for fixed effects are:
 
 ### Satterthwaite
 
-Given the hat (projection) matrix:
+**The idea.** A t-test or F-test needs an estimate of a variance. The t and F distributions assume that this estimate behaves like a chi-square variable with a known number of degrees of freedom. A chi-square variable with $\nu$ degrees of freedom is a sum of $\nu$ independent squared normal values that all have the same variance. The residual variance from an OLS model with independent errors is exactly like this, with $\nu = n - p$.
+
+In many situations the variance estimate is still a sum of squared values, but they are correlated with one another, or they contribute unequally. Examples are a comparison of two groups with unequal variances, a regression with correlated errors, and a mixed model, where the standard error of a fixed effect combines several variance components. The estimate is then not distributed as chi-square with any number of degrees of freedom.
+
+Satterthwaite (1946) proposed approximating the distribution of such an estimate with the chi-square distribution that has the same mean and variance. Welch (1947) developed the same approach for comparing means of groups with unequal variances. A chi-square variable with $\nu$ degrees of freedom, multiplied by a constant $a$, has mean $a\nu$ and variance $2a^2\nu$. Solving for $\nu$ gives:
+
+$$
+\nu = \frac{2 \, (\text{mean of the variance estimate})^2}{\text{variance of the variance estimate}}
+$$
+
+This is the Satterthwaite approximation. All of the formulas below are this equation, applied to different variance estimates. It says that the degrees of freedom measure how precisely the variance itself is known: the more variable the variance estimate, the fewer the degrees of freedom, and the wider the tails of the t distribution used for the test.
+
+**In matrix form.** Suppose that the residuals can be written as $e = Mz$, where $z$ is a vector of independent normal values with variance $\sigma^2$, and $M$ is the matrix that turns them into residuals. The residual sum of squares $e^Te$ has mean $\sigma^2 tr(M^TM)$ and variance $2\sigma^4 tr(M^TMM^TM)$. Putting these into the equation above:
+
+$$
+dfe = \frac{[tr(M^TM)]^2}{tr(M^TMM^TM)}
+$$
+
+Why does the formula look like this? The residual sum of squares is a weighted sum of independent squared normal values, and the weights are the eigenvalues $\lambda_j$ of $M^TM$. The formula is $(\sum_j \lambda_j)^2 / \sum_j \lambda_j^2$. If $k$ of the weights are equal and the rest are zero, this is exactly $k$. If the weights are unequal, so that a few of the squared values dominate the sum, it is less than the number of nonzero weights. It is the effective number of equally weighted, independent pieces of information that the variance estimate is based on.
+
+**Independent errors.** With OLS, the residuals are $e = R\epsilon$, where $R$ is the residual-inducing matrix and the errors $\epsilon$ are independent. So $M = R$. Given the hat (projection) matrix:
 
 $$
 H = X(X^TX)^{-1}X^T
 $$
 
-The equation for the Satterthwaite approximation in general is:
+$$
+R = I - H
+$$
+
+the degrees of freedom for the model and for the error are:
 
 $$
-tr(H^TH)^2/tr(H^THH^TH)
+\frac{[tr(H^TH)]^2}{tr(H^THH^TH)} \quad \text{and} \quad \frac{[tr(R^TR)]^2}{tr(R^TRR^TR)}
 $$
 
 ```matlab
@@ -159,33 +183,18 @@ H = X * inv(X'*X) * X';
 dfmodel_Satt = trace(H'*H)^2/trace(H'*H*H'*H) % Degrees of freedom for the column space (model)
 
 R = eye(size(H)) - H;  % Residual-inducing matrix
+dfe_Satt = trace(R'*R)^2/trace(R'*R*R'*R)     % Error degrees of freedom
 ```
 
-For the error df, or dfe, we need to calculate the residual-inducing matrix:
+$H$ and $R$ are projection matrices, whose eigenvalues are all 1 or 0, so these equations simply return $p$ for the model and $n - p$ for the error. No approximation is involved. The equations become useful when the errors are correlated. Given a known correlation matrix $V$, so that the errors have covariance $\sigma^2V$, there are two cases.
 
-$$
-R = I - H
-$$
-
-Then, the Satterthwaite approximation for dfe is:
-
-$$
-tr(R^TR)^2/tr(R^TRR^TR)
-$$
-
-With independent errors, as assumed so far, these equations simply return $p$ for the model and $n - p$ for the error. They become useful when the errors are correlated. Given a known autocorrelation matrix $V$, so that the errors have covariance $\sigma^2V$, there are two cases.
-
-**Case 1: The model is fit with ordinary least squares anyway.** $H$ and $R$ are as above, but the residuals no longer contain $n - p$ independent pieces of information. The Satterthwaite approximation for the effective dfe is (Worsley & Friston, 1995):
+**Case 1: Correlated errors, and the model is fit with ordinary least squares anyway.** $H$ and $R$ are as above, but the errors are no longer independent, so $M$ is no longer $R$. Correlated errors can be written as $\epsilon = V^{1/2}z$, where $z$ is uncorrelated and $V^{1/2}$ is the matrix square root of $V$ (so that the covariance of $\epsilon$ is $\sigma^2 V^{1/2}V^{1/2} = \sigma^2 V$). The residuals are then $e = R\epsilon = RV^{1/2}z$. The matrix that turns uncorrelated noise into residuals is $M = RV^{1/2}$. Putting this into the matrix equation gives (Worsley & Friston, 1995):
 
 $$
 dfe = \frac{[tr(RV)]^2}{tr(RVRV)}
 $$
 
-This is smaller than $n - p$ when the errors are correlated, and equals $n - p$ when $V = I$. For example, with $n = 40$, $p = 3$, and first-order autoregressive errors with correlation 0.5 between neighboring observations, it is about 23 rather than 37.
-
-Where does this come from? It is the same equation as above, applied to the matrix that turns uncorrelated noise into the residuals. Correlated errors can be written as $\epsilon = V^{1/2}z$, where $z$ is uncorrelated noise. The residuals are then $e = R\epsilon = RV^{1/2}z$. Putting $RV^{1/2}$ in place of $R$ in $tr(R^TR)^2/tr(R^TRR^TR)$ gives $[tr(RV)]^2/tr(RVRV)$. (Putting $RV$ there instead applies the correlation twice, and gives a dfe that is much too small.)
-
-Another way to see it is that Satterthwaite's method matches the first two moments of a chi-square distribution. The residual sum of squares $e^Te$ has mean $\sigma^2 tr(RV)$ and variance $2\sigma^4 tr(RVRV)$. A scaled chi-square variable with the same mean and variance has $[tr(RV)]^2/tr(RVRV)$ degrees of freedom.
+This is smaller than $n - p$ when the errors are correlated, and equals $n - p$ when $V = I$. For example, with $n = 40$, $p = 3$, and first-order autoregressive errors with correlation 0.5 between neighboring observations, it is about 23 rather than 37. Correlated errors make some combinations of the residuals vary much more than others, so the residual sum of squares is dominated by fewer independent pieces of information. (Note that the correlation enters as $V^{1/2}$ in $M$, and so as $V$ in the result. Using $M = RV$ would apply the correlation twice, and gives a dfe that is much too small.)
 
 The correlated errors affect two other quantities as well, and all three are needed for a valid t-test (Worsley & Friston, 1995):
 
@@ -203,7 +212,7 @@ $$
 
 where $c$ is a contrast vector. With $V = I$, these reduce to the usual OLS expressions.
 
-**Case 2: The model is fit with GLS, using $V$.** The GLS solution for $H$ and $R$ are:
+**Case 2: The model is fit with GLS, using the known $V$.** The GLS solution for $H$ and $R$ are:
 
 $$
 H = X(X^TV^{-1}X)^{-1}X^TV^{-1}
@@ -215,9 +224,15 @@ $$
 
 GLS decorrelates (whitens) the residuals, and the residual variance is estimated from the whitened residuals, $\hat{\sigma}^2 = e^TV^{-1}e / (n - p)$. In this case the dfe is exactly $n - p$, and no approximation is needed.
 
-Why does the correlation not reduce the dfe here? Whitening multiplies both sides of the model by a matrix $Q$ with $Q^TQ = V^{-1}$, giving $Qy = QX\beta + Q\epsilon$. The new errors $Q\epsilon$ are uncorrelated and have equal variance. This is an ordinary regression with $n$ observations and $p$ parameters, so its residuals have $n - p$ degrees of freedom.
+Why does the correlation not reduce the dfe here? Whitening multiplies both sides of the model by a matrix $Q$ with $Q^TQ = V^{-1}$, giving $Qy = QX\beta + Q\epsilon$. The new errors $Q\epsilon$ are uncorrelated and have equal variance. This is an ordinary regression with $n$ observations and $p$ parameters, so its residual variance estimate is a sum of $n - p$ independent, equally weighted squared values.
 
-The cost of the correlation has not disappeared. It appears in the standard errors, not in the dfe. The dfe describes only how precisely $\sigma^2$ is estimated. How precisely $\beta$ is estimated is given by $Var(\hat{\beta}) = \sigma^2(X^TV^{-1}X)^{-1}$, which is larger than it would be with independent errors for predictors that change slowly across observations, such as a linear trend or a block design with long blocks.
+The cost of the correlation has not disappeared. It appears in the standard errors, not in the dfe. The dfe describes only how precisely $\sigma^2$ is estimated. How precisely $\beta$ is estimated is given by:
+
+$$
+Var(\hat{\beta}) = \sigma^2(X^TV^{-1}X)^{-1}
+$$
+
+With positively correlated errors, neighboring observations partly repeat one another, so there is less information about any predictor that changes slowly across observations. In the example above ($n = 40$, autoregressive correlation of 0.5), the standard error of the slope of a linear trend is 1.6 times larger than it would be with independent errors, and for a predictor that alternates in blocks of 10 observations it is 1.35 times larger. (For a predictor that alternates from one observation to the next, it is smaller.) The t-statistic is reduced accordingly, even though its dfe is still $n - p$.
 
 **The general form.** The two cases are special cases of one result. Apply any filter matrix $K$ to both the data and the design, $Ky = KX\beta + K\epsilon$, and fit the filtered model by ordinary least squares. Let $R$ be the residual-inducing matrix for the filtered design $KX$, and let $V_K = KVK^T$ be the correlation matrix of the filtered errors. Then:
 
@@ -225,11 +240,7 @@ $$
 dfe = \frac{[tr(RV_K)]^2}{tr(RV_KRV_K)}
 $$
 
-With no filtering ($K = I$), this is Case 1. With whitening ($K = Q$), $V_K = I$ and the dfe is $n - p$, which is Case 2. Worsley and Friston (1995) introduced this form for fMRI time series, where $K$ was a temporal smoothing filter.
-
-If $V$ has a few parameters that are estimated from the data, such as the autocorrelation in a time series, treating the estimate as known and using $n - p$ is an approximation, which improves as $n$ increases.
-
-In mixed models, $V$ is not known. It depends on the variance components, which are estimated from the data. The Satterthwaite method in mixed-model software (e.g., lmerTest in R, or the 'DFMethod', 'satterthwaite' option in Matlab's fitlme) therefore works differently: for each fixed effect, it derives the dfe from the uncertainty in the estimated variance components.
+With no filtering ($K = I$), this is Case 1. With whitening ($K = Q$), $V_K = I$ and the dfe is $n - p$, which is Case 2. Worsley and Friston (1995) introduced this form for fMRI time series, where $K$ was a temporal smoothing filter. It is not an alternative to the Satterthwaite approximation. It is the Satterthwaite approximation, applied to the residual sum of squares of a model with one variance parameter and a known correlation matrix.
 
 ```matlab
 % Matlab code
@@ -243,8 +254,8 @@ H = X * inv(X'*X) * X';                     % Hat matrix
 R = eye(size(H)) - H;                       % Residual-inducing matrix
 dfe_Satt = trace(R*V)^2 / trace(R*V*R*V)    % Effective error degrees of freedom (less than n - p)
 
-% The same number from the general equation, using the matrix that maps
-% uncorrelated noise onto the residuals
+% The same number from the matrix equation, using the matrix that turns
+% uncorrelated noise into the residuals
 M = R * sqrtm(V);
 dfe_Satt2 = trace(M'*M)^2 / trace(M'*M*M'*M)
 
@@ -263,7 +274,49 @@ dfe_GLS2 = trace(R*VK)^2 / trace(R*VK*R*VK)
 
 For a two-sample t-test with unequal variances (Welch's t-test), the same idea gives the familiar Welch-Satterthwaite dfe. See [Satterthwaite correction for degrees of freedom](satterthwaite.md).
 
-Reference: Worsley, K. J., & Friston, K. J. (1995). Analysis of fMRI time-series revisited—again. NeuroImage, 2(3), 173-181.
+### When $V$ is estimated
+
+Everything above assumes that $V$ is known. Usually it is not. Its parameters are estimated from the same data, and treating the estimate as if it were the true $V$ ignores a source of uncertainty. Whether that matters depends on the model.
+
+**Mixed models.** In a mixed model, $V$ is built from several variance components: the variances and covariances of the random effects, and the residual variance. All of them are estimated. There is no single $\sigma^2$ multiplying a known matrix, so Case 2 does not apply, and $n - p$ is not the right dfe. For mixed models, the Satterthwaite approximation (or another correction) is needed.
+
+The reason is that the standard error of a fixed effect depends mainly on the variance components for the random effects that vary with it. For example, the standard error of a within-person effect that has a random slope depends mostly on the between-person variance of that slope. That variance is estimated from $m$ participants, not from $n$ observations, so the dfe is close to $m - 1$. With 5 participants and 20 observations each, $n - p$ is 98, but the correct dfe is 4.
+
+Mixed-model software applies the Satterthwaite equation to the estimated variance of each fixed effect or contrast (Giesbrecht & Burns, 1985; Fai & Cornelius, 1996; Kuznetsova et al., 2017). The variance of a contrast, $c^T(X^T\hat{V}^{-1}X)^{-1}c$, is a function of the estimated variance components. Its own sampling variance is approximated from the sampling variances and covariances of those estimates, and the dfe is, as before, two times the square of the estimated variance, divided by its sampling variance. Each fixed effect can therefore have a different dfe. This is what `lmerTest` does in R, and what the `'DFMethod', 'satterthwaite'` option does in Matlab's `fitlme`. Note that Matlab's default is the residual dfe, $n - p$.
+
+The Kenward-Roger method (Kenward & Roger, 1997) goes one step further. An estimated $V$ makes the fixed effects themselves more variable than $(X^T\hat{V}^{-1}X)^{-1}$ implies (Kackar & Harville, 1984). Kenward-Roger inflates the standard errors to account for this, and then calculates a Satterthwaite-type dfe. It is available in the `pbkrtest` package for R.
+
+In simulations with 5 participants and 20 observations each, using $n - p$ gave false positive rates of 0.09 to 0.12 at a nominal 0.05. With the Satterthwaite approximation and REML estimation, the rate was 0.05. See [Mixed effects simulations: what they show](mixedfx5_sim_results.md).
+
+**A single correlation parameter in a time series.** If $V$ has one or a few parameters, such as the autocorrelation in a time series, a common practice is to estimate them, whiten the data with the estimate, and use $n - p$ as in Case 2. This inflates the false positive rate. The inflation is larger when $n$ is small, and much larger for predictors that change slowly. In simulations with a true autocorrelation of 0.5, estimated from the OLS residuals, the false positive rates at a nominal 0.05 were:
+
+| $n$ | Linear trend | Blocks | Random predictor |
+|---|---|---|---|
+| 10 | 0.23 | 0.10 | 0.07 |
+| 20 | 0.16 | 0.12 | 0.06 |
+| 40 | 0.12 | 0.10 | 0.05 |
+| 80 | 0.08 | 0.08 | 0.05 |
+| 160 | 0.07 | 0.07 | 0.05 |
+
+With the true autocorrelation, the rate was 0.05 in every case. Most of the inflation comes from bias, not from the dfe: in a short series, the autocorrelation estimated from residuals is too small (0.26 on average, instead of 0.5, with $n = 20$ and a linear trend), so the data are not whitened enough. A smaller dfe alone does not fix this. Remedies are to use a less biased estimate of the correlation (for example from REML), to estimate it from much more data than a single series (in fMRI, it is often pooled over many voxels), or to use resampling methods to obtain P-values.
+
+### References
+
+Fai, A. H.-T., & Cornelius, P. L. (1996). Approximate F-tests of multiple degree of freedom hypotheses in generalized least squares analyses of unbalanced split-plot experiments. *Journal of Statistical Computation and Simulation, 54*(4), 363-378. https://doi.org/10.1080/00949659608811740
+
+Giesbrecht, F. G., & Burns, J. C. (1985). Two-stage analysis based on a mixed model: Large-sample asymptotic theory and small-sample simulation results. *Biometrics, 41*(2), 477-486. https://doi.org/10.2307/2530872
+
+Kackar, R. N., & Harville, D. A. (1984). Approximations for standard errors of estimators of fixed and random effects in mixed linear models. *Journal of the American Statistical Association, 79*(388), 853-862. https://doi.org/10.1080/01621459.1984.10477102
+
+Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed effects from restricted maximum likelihood. *Biometrics, 53*(3), 983-997. https://doi.org/10.2307/2533558
+
+Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017). lmerTest package: Tests in linear mixed effects models. *Journal of Statistical Software, 82*(13), 1-26. https://doi.org/10.18637/jss.v082.i13
+
+Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. *Biometrics Bulletin, 2*(6), 110-114. https://doi.org/10.2307/3002019
+
+Welch, B. L. (1947). The generalization of 'Student's' problem when several different population variances are involved. *Biometrika, 34*(1-2), 28-35. doi:10.1093/biomet/34.1-2.28
+
+Worsley, K. J., & Friston, K. J. (1995). Analysis of fMRI time-series revisited—again. *NeuroImage, 2*(3), 173-181. https://doi.org/10.1006/nimg.1995.1023
 
 ## Shrinkage in mixed models
 

@@ -41,7 +41,7 @@ The images above are a simplified example in which there is an underlying test s
 
 ![ROC](images/roc_examples_histograms.png)
 
-Matlab code for this example is available [here](matlab_live/simple_ROC_demo.mlx).
+Matlab code for this example is available [here](matlab_live/simple_ROC_demo.mlx). For definitions of sensitivity, specificity, positive and negative predictive value, and more on ROC curves, see [Error rates, ROC curves, and predictive value](roc_error_rates.md).
 
 ## Estimating performance in simulations
 
@@ -163,3 +163,5 @@ Simulate and compare true positive rates (TPR, power) and  false positive rates 
 - random effects of intercept and slope are correlated. This will cause a loss in power due to individual differences in scaling across participants in standard summary statistics approaches. does the lmm handle this without substantial power loss?
 
 These simulations will give us the ability to really understand how these models perform!
+
+When you have tried these yourself, see [Mixed effects simulations: what they show](mixedfx5_sim_results.md) for a list of all of the simulation scripts, notes on how to read their output, and results for several of the cases above.

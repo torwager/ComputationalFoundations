@@ -1,0 +1,168 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+    "http://www.w3.org/TR/html4/loose.dtd">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,IE=9,chrome=1"><meta name="generator" content="MATLAB 2026a"><style type="text/css">.rtcContent { padding: 30px; } .S0 { margin: 2px 10px 9px 4px; padding: 0px; line-height: 21px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 14px; font-weight: 400; text-align: left;  }
+.CodeBlock { background-color: #F5F5F5; margin: 10px 0 10px 0; }
+.S1 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 0px none rgb(33, 33, 33); border-radius: 4px 4px 0px 0px; padding: 6px 45px 0px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S2 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 0px none rgb(33, 33, 33); border-bottom: 0px none rgb(33, 33, 33); border-radius: 0px; padding: 0px 45px 0px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S3 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 0px none rgb(33, 33, 33); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 0px 0px 4px 4px; padding: 0px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S4 { margin: 15px 10px 5px 4px; padding: 0px; line-height: 20.4px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 17px; font-weight: 700; text-align: left;  }
+.S5 { border-left: 1px solid rgb(217, 217, 217); border-right: 1px solid rgb(217, 217, 217); border-top: 1px solid rgb(217, 217, 217); border-bottom: 1px solid rgb(217, 217, 217); border-radius: 4px; padding: 6px 45px 4px 13px; line-height: 18.004px; min-height: 0px; white-space: nowrap; color: rgb(33, 33, 33); font-family: Menlo, Monaco, Consolas, "Courier New", monospace, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 14px;  }
+.S6 { margin: 10px 10px 9px 4px; padding: 0px; line-height: 21px; min-height: 0px; white-space: pre; color: rgb(33, 33, 33); font-family: Helvetica, Arial, sans-serif, Helvetica, Arial, sans-serif; font-style: normal; font-size: 14px; font-weight: 400; text-align: left;  }</style></head><body><div class = rtcContent><div  class = 'S0'><span style=' font-weight: bold;'>Generate simulated data for mixed effects model analysis</span></div><div  class = 'S0'><span style=' font-weight: bold;'>Inputs and sample values:</span></div><div  class = 'S0'><span>m = 20;                     % number of subjects</span></div><div  class = 'S0'><span>n_i = 20;                   % n observations within-subject. </span><span style=' font-weight: bold;'>OR</span><span>: [1 x m] vector of n per subject</span></div><div  class = 'S0'><span>p = 2;                        % Number of model parameters (regressors), including intercept</span></div><div  class = 'S0'><span>s2 = 5;                       % Within-person residual noise variance. </span><span style=' font-weight: bold;'>OR</span><span>: [1 x m] vector of s^2 per subject</span></div><div  class = 'S0'><span>U_g = [20 0; 0 10];    % p x p  covariance matrix of true population-level parameters</span></div><div  class = 'S0'><span>b_g = [5 2]';               % p x 1 vector of true fixed effect parameters</span></div><div  class = 'S0'><span>regressortype = 'continuous';     % type of regressor: 'continuous' or 'binary'</span></div><div  class = 'S0'><span style=' font-weight: bold;'>Use these to generate a sample dataset:</span></div><div  class = 'S0'><span>[y, Z_i, x1, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype);</span></div><div  class = 'S0'><span>To fit the dataset, we'll need one of two things:</span></div><div  class = 'S0'><span>1. these variables:</span></div><div  class = 'S0'><span>        y{i = 1...m}            The DV/outcome</span></div><div  class = 'S0'><span>        Z_i{i = 1...m}         The design matrix for each person</span></div><div  class = 'S0'><span>        CANlab functions like </span><span style=' font-weight: bold;'>glmfit_multilevel</span><span>, </span><span style=' font-weight: bold;'>igls</span><span>, and </span><span style=' font-weight: bold;'>rigls</span><span> can use these cell arrays directly.</span></div><div  class = 'S0'><span></span></div><div  class = 'S0'><span>2.  </span><span style=' font-weight: bold;'>sim_data</span><span>, a long-format data table</span></div><div  class = 'S0'><span>        For </span><span style=' font-weight: bold;'>fitlm</span><span> and </span><span style=' font-weight: bold;'>fitlme</span><span>, and </span><span style=' font-weight: bold;'>lmer</span><span> in R (etc.), we will want these in stacked, 'long format' tabular form for mixed effects models.  This requires a Grouping (in this case a Subject ID variable) as well. We will also create a column for each predictor and leave out the intercept, as it's added automatically.</span></div><div  class = 'S0'><span></span></div><div  class = 'S0'><span>To plot data, we want to extract a predictor (x1) and plot it against the dv.  If you enter p &gt; 1, the first predictor (x1) is already extracted in a cell array format (like y). You can extract other predictors like this:</span></div><div  class = 'S0'><span>x1 = cellfun(@(x) x(:, 2), Z_i, 'UniformOutput', false);  % 2 indicates predictor 1 here, as the intercept is first.</span></div><div  class = 'S0'><span></span></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">function </span><span >[y, Z_i, x1, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Expand if scalar choices have been entered</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% -----------------------------------------------------</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">if </span><span >isscalar(n_i)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    n_i = n_i * ones(m, 1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">if </span><span >isscalar(s2)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    s2 = s2 .* ones(1, m);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Check the sizes</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% -----------------------------------------------------</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">if </span><span >any(size(b_g) - [p 1])</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    error(</span><span style="color: rgb(167, 9, 245);">'Population effects b_g is the wrong size'</span><span >)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">if </span><span >~all(size(U_g) == p)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    error(</span><span style="color: rgb(167, 9, 245);">'Covariance matrix U_g is the wrong size'</span><span >)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >Z_i = generate_within_design_matrix_Z_i(n_i, p, regressortype);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Generate [n_i(i) x p] within-person design matrix Z_i for each group {1....m}</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div></div><h3  class = 'S4' id = 'H_DAE65591' ><span style=' font-weight: bold;'>Create simulated dataset</span></h3><div  class = 'S0'><span style=' font-weight: bold;'>Generate subject-level true parameters</span></div><div  class = 'S0'><span>Assume a normal distribution with covariance  U_g</span></div><div  class = 'S0'><span>beta_i here is an [p x m] matrix where column i is the [p x 1] true beta coefficient vector for subject i.</span></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S5'><span style="white-space: pre"><span >beta_i = mvnrnd(b_g, U_g, m)';</span></span></div></div></div><div  class = 'S6'><span style=' font-weight: bold;'>Generate data (y)</span></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre"><span >y = cell(1, m);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">for </span><span >i = 1:m         </span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    y{i} = Z_i{i} * beta_i(:, i) + sqrt(s2(i)) .* randn(n_i(i), 1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div></div><div  class = 'S6'><span>To fit the dataset, we'll need these variables:</span></div><div  class = 'S0'><span>y{i = 1...m}            The DV/outcome</span></div><div  class = 'S0'><span>Z_i{i = 1...m}         The design matrix for each person</span></div><div  class = 'S0'><span>CANlab functions like </span><span style=' font-weight: bold;'>glmfit_multilevel</span><span>, </span><span style=' font-weight: bold;'>igls</span><span>, and </span><span style=' font-weight: bold;'>rigls</span><span> can use these cell arrays directly.</span></div><div  class = 'S0'><span>For </span><span style=' font-weight: bold;'>fitlm</span><span> and </span><span style=' font-weight: bold;'>fitlme</span><span>, and </span><span style=' font-weight: bold;'>lmer</span><span> in R (etc.), we will want these in stacked, 'long format' tabular form for mixed effects models.  This requires a Grouping (in this case a Subject ID variable) as well. We will also create a column for each predictor and leave out the intercept, as it's added automatically.</span></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Make a long-format table with simulated data</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >sim_data = generate_data_table_object(y, m, p, Z_i);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Extract the first column of x1</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">if </span><span >p &gt; 1</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    x1 = cellfun(@(x) x(:, 2), Z_i, </span><span style="color: rgb(167, 9, 245);">'UniformOutput'</span><span >, false);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end </span><span style="color: rgb(0, 128, 19);">% main function</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">function </span><span >Z_i = generate_within_design_matrix_Z_i(n_i, p, regressortype)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Generate [n_i(i) x p] within-person design matrix Z_i for each group {1....m}</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >m = length(n_i);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >Z_i = cell(1, m);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">for </span><span >i = 1:m         </span><span style="color: rgb(0, 128, 19);">% allows subjects to vary later if needed</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    Z_within = [ones(n_i(i), 1)]; </span><span style="color: rgb(0, 128, 19);">% intercept</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    Z_tmp = randn(n_i(i), p - 1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">switch </span><span >regressortype</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >        </span><span style="color: rgb(14, 0, 255);">case </span><span style="color: rgb(167, 9, 245);">'continuous'</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >            </span><span style="color: rgb(0, 128, 19);">% do nothing</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >        </span><span style="color: rgb(14, 0, 255);">case </span><span >{</span><span style="color: rgb(167, 9, 245);">'binary'</span><span >, </span><span style="color: rgb(167, 9, 245);">'categorical'</span><span >}</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >            Z_tmp(Z_tmp &gt;= 0) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >            Z_tmp(Z_tmp &lt;= 0) = -1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >        </span><span style="color: rgb(14, 0, 255);">otherwise</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >            error(</span><span style="color: rgb(167, 9, 245);">'Unknown regressortype'</span><span >)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    Z_within = [Z_within Z_tmp];</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    Z_i{i} = Z_within;</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end </span><span style="color: rgb(0, 128, 19);">% generate_within_design_matrix_Z_i</span></span></div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div></div><div  class = 'S6'><span></span></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S1'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">function </span><span >sim_data = generate_data_table_object(y, m, p, Z_i)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% Make a long-format table with simulated data</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >sim_data = table(cat(1, y{:}), </span><span style="color: rgb(167, 9, 245);">'VariableNames'</span><span >, {</span><span style="color: rgb(167, 9, 245);">'Y'</span><span >});</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >sid_tmp = cell(1, m);       </span><span style="color: rgb(0, 128, 19);">% Subject ID</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >var_tmp = cell(1, p - 1);   </span><span style="color: rgb(0, 128, 19);">% predictor variables</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">for </span><span >i = 1:m         </span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    sid_tmp{i} = i .* Z_i{i}(:, 1);  </span><span style="color: rgb(0, 128, 19);">% use intercept in case </span><span style="color: rgb(0, 128, 19);">n's</span><span style="color: rgb(0, 128, 19);"> vary</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">for </span><span >j = 1:(p-1)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >        var_tmp{j}{i} = Z_i{i}(:, j+1); </span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    </span><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >sim_data.sid = cat(1, sid_tmp{:});</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(0, 128, 19);">% add other variables</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">for </span><span >j = 1:(p-1)</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    varname = sprintf(</span><span style="color: rgb(167, 9, 245);">'x%02d'</span><span >, j);</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span >    sim_data.(varname) = cat(1, var_tmp{j}{:});</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre"><span style="color: rgb(14, 0, 255);">end </span><span style="color: rgb(0, 128, 19);">% generate table function</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'>&nbsp;</div></div><div class="inlineWrapper"><div  class = 'S3'>&nbsp;</div></div></div>
+<br>
+<!-- 
+##### SOURCE BEGIN #####
+function [y, Z_i, x1, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, regressortype)
+%  SIM_GENERATE_MIXEDFX_DATA1 *Generate simulated data for mixed effects model analysis*
+% 
+% *Inputs and sample values:*
+% 
+% m = 20;                     % number of subjects
+% 
+% n_i = 20;                   % n observations within-subject. *OR*: [1 x m] 
+% vector of n per subject
+% 
+% p = 2;                        % Number of model parameters (regressors), including 
+% intercept
+% 
+% s2 = 5;                       % Within-person residual noise variance. *OR*: 
+% [1 x m] vector of s^2 per subject
+% 
+% U_g = [20 0; 0 10];    % p x p  covariance matrix of true population-level 
+% parameters
+% 
+% b_g = [5 2]';               % p x 1 vector of true fixed effect parameters
+% 
+% regressortype = 'continuous';     % type of regressor: 'continuous' or 'binary'
+% 
+% *Use these to generate a sample dataset:*
+% 
+% [y, Z_i, x1, sim_data] = sim_generate_mixedfx_data1(m, n_i, p, b_g, s2, U_g, 
+% regressortype);
+% 
+% To fit the dataset, we'll need one of two things:
+% 
+% 1. these variables:
+% 
+% y{i = 1...m}            The DV/outcome
+% 
+% Z_i{i = 1...m}         The design matrix for each person
+% 
+% CANlab functions like *glmfit_multilevel*, *igls*, and *rigls* can use these 
+% cell arrays directly.
+% 
+% 
+% 
+% 2.  *sim_data*, a long-format data table
+% 
+% For *fitlm* and *fitlme*, and *lmer* in R (etc.), we will want these in stacked, 
+% 'long format' tabular form for mixed effects models.  This requires a Grouping 
+% (in this case a Subject ID variable) as well. We will also create a column for 
+% each predictor and leave out the intercept, as it's added automatically.
+% 
+% 
+% 
+% To plot data, we want to extract a predictor (x1) and plot it against the 
+% dv.  If you enter p > 1, the first predictor (x1) is already extracted in a 
+% cell array format (like y). You can extract other predictors like this:
+% 
+% x1 = cellfun(@(x) x(:, 2), Z_i, 'UniformOutput', false);  % 2 indicates predictor 
+% 1 here, as the intercept is first.
+% 
+% 
+% Expand if scalar choices have been entered
+% REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH-
+if isscalar(n_i)
+    n_i = n_i * ones(m, 1);
+end
+if isscalar(s2)
+    s2 = s2 .* ones(1, m);
+end
+% Check the sizes
+% REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH-
+if any(size(b_g) - [p 1])
+    error('Population effects b_g is the wrong size')
+end
+if ~all(size(U_g) == p)
+    error('Covariance matrix U_g is the wrong size')
+end
+Z_i = generate_within_design_matrix_Z_i(n_i, p, regressortype);
+% Generate [n_i(i) x p] within-person design matrix Z_i for each group {1....m}
+% *Create simulated dataset*
+% *Generate subject-level true parameters*
+% 
+% Assume a normal distribution with covariance  U_g
+% 
+% beta_i here is an [p x m] matrix where column i is the [p x 1] true beta coefficient 
+% vector for subject i.
+beta_i = mvnrnd(b_g, U_g, m)';
+%% 
+% *Generate data (y)*
+y = cell(1, m);
+for i = 1:m         
+    y{i} = Z_i{i} * beta_i(:, i) + sqrt(s2(i)) .* randn(n_i(i), 1);
+end
+%% 
+% To fit the dataset, we'll need these variables:
+% 
+% y{i = 1...m}            The DV/outcome
+% 
+% Z_i{i = 1...m}         The design matrix for each person
+% 
+% CANlab functions like *glmfit_multilevel*, *igls*, and *rigls* can use these 
+% cell arrays directly.
+% 
+% For *fitlm* and *fitlme*, and *lmer* in R (etc.), we will want these in stacked, 
+% 'long format' tabular form for mixed effects models.  This requires a Grouping 
+% (in this case a Subject ID variable) as well. We will also create a column for 
+% each predictor and leave out the intercept, as it's added automatically.
+% Make a long-format table with simulated data
+sim_data = generate_data_table_object(y, m, p, Z_i);
+% Extract the first column of x1
+if p > 1
+    x1 = cellfun(@(x) x(:, 2), Z_i, 'UniformOutput', false);
+end
+end % main function
+%%
+function Z_i = generate_within_design_matrix_Z_i(n_i, p, regressortype)
+% Generate [n_i(i) x p] within-person design matrix Z_i for each group {1....m}
+m = length(n_i);
+Z_i = cell(1, m);
+for i = 1:m         % allows subjects to vary later if needed
+    Z_within = [ones(n_i(i), 1)]; % intercept
+    Z_tmp = randn(n_i(i), p - 1);
+    switch regressortype
+        case 'continuous'
+            % do nothing
+        case {'binary', 'categorical'}
+            Z_tmp(Z_tmp >= 0) = 1;
+            Z_tmp(Z_tmp <= 0) = -1;
+        otherwise
+            error('Unknown regressortype')
+    end
+    Z_within = [Z_within Z_tmp];
+    Z_i{i} = Z_within;
+end
+end % generate_within_design_matrix_Z_i
+%% 
+% 
+function sim_data = generate_data_table_object(y, m, p, Z_i)
+% Make a long-format table with simulated data
+sim_data = table(cat(1, y{:}), 'VariableNames', {'Y'});
+sid_tmp = cell(1, m);       % Subject ID
+var_tmp = cell(1, p - 1);   % predictor variables
+for i = 1:m         
+    sid_tmp{i} = i .* Z_i{i}(:, 1);  % use intercept in case n's vary
+    for j = 1:(p-1)
+        var_tmp{j}{i} = Z_i{i}(:, j+1); 
+    end
+end
+sim_data.sid = cat(1, sid_tmp{:});
+% add other variables
+for j = 1:(p-1)
+    varname = sprintf('x%02d', j);
+    sim_data.(varname) = cat(1, var_tmp{j}{:});
+end
+end % generate table function
+##### SOURCE END #####
+-->
+</div></body></html>

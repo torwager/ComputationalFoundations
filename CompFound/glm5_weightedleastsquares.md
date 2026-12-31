@@ -42,7 +42,7 @@ A special case is **weighted least squares**, in which W is a diagonal matrix su
 
 If the errors are still assumed to be uncorrelated, but have unequal variance, then the optimal solution is to weight the observations by the inverse of their error variances. Weighting means that some observations have more influence on the regression slopes $\beta$ than others.
 
-Generally, weighting applies if the error variances of some cases are known and assumed to be different than those of other cases. Alexander Craig Aitken (1935) showed that when a weighted sum of squared residuals is minimized, $\hat{\beta}$ is the Best Linear Unbiased Estimate if each weight is equal to the reciprocal of the variance of the measurement. The best in this context is the minimum variance estimate.  Thus, if we knew the variance of the observations, weighting by their inverse (the **precision**) would give us the BLUE.
+Generally, weighting applies if the error variances of some cases are known and assumed to be different than those of other cases. Alexander Craig Aitken (1936) showed that when a weighted sum of squared residuals is minimized, $\hat{\beta}$ is the Best Linear Unbiased Estimate if each weight is equal to the reciprocal of the variance of the measurement. The best in this context is the minimum variance estimate.  Thus, if we knew the variance of the observations, weighting by their inverse (the **precision**) would give us the BLUE.
 
 This idea motivates the downweighting of outliers in **robust regression**, and the downweighting of low-precision groups of observations (e.g., low-precision subjects) in **mixed effects models**.
 
@@ -137,7 +137,7 @@ Generalized Estimating Equations (GEE): While not GLS in the strictest sense, GE
 
 ## GLS in Mixed Effects Models
 
-Mixed effects models include both fixed and random effects. The random effects introduce correlation among the observations, and the variance of the residuals might change across levels of a grouping factor. GLS becomes particularly useful in this context.
+Mixed effects models include both fixed and random effects. The fixed effects describe the average outcome. The random effects describe sources of random variation, and each source has its own variance, called a **variance component**. In a study with repeated measures on each person, there are at least two: the *between-person* variance (how much people differ from one another in their intercepts and slopes) and the *within-person*, or residual, variance (how much one person's observations vary around that person's own regression line). More generally, there is one set of variance components for each *level* of the data, such as observations within sessions, sessions within people, and people within sites, which is why these are also called multilevel or hierarchical models. Together, the variance components determine the error covariance $\Sigma$. Random effects that are shared by observations from the same person make those observations correlated, and the residual variance might also differ across people. GLS becomes particularly useful in this context.
 
 When fitting mixed-effects models, the weights $W$ are used to adjust for this heteroscedasticity and correlation in the residuals. The weighted model gives more weight to observations with smaller variances (higher precision) and less weight to those with larger variances (lower precision).
 
@@ -152,10 +152,23 @@ The conditions or assumptions of the Gauss-Markov theorem are:
 
 1. Linearity: The response variable is a linear function of the parameters, plus error.
 2. Full rank: No predictor is a perfect linear combination of the others, so $X^TX$ is invertible.
-3. No endogeneity: The errors have mean zero and are unrelated to the predictors. (Measurement error in the predictors is one common way this is violated.)
+3. No endogeneity: The errors have mean zero and are unrelated to the predictors. (See below.)
 4. Homoscedasticity: The variance of the errors is constant across all observations.
 5. Uncorrelated errors: The errors of different observations are uncorrelated with one another. (Independent observations satisfy this.)
+
+**Endogeneity.** A predictor is *endogenous* if it is correlated with the error term, and *exogenous* if it is not. When a predictor is endogenous, its estimated coefficient is biased, and the bias does not shrink as the sample size grows. The error term contains everything that affects the outcome and is not in the model, so there are several ways for a predictor to become correlated with it:
+
+- **Omitted variables.** A variable that affects the outcome, and is correlated with a predictor, is left out of the model. Its effect is in the error term, so the error is correlated with that predictor. This is confounding.
+- **Measurement error in a predictor.** Suppose the outcome depends on a true value $x$, but we observe $x^* = x + u$, where $u$ is measurement noise. Substituting into the model gives $y = \beta x^* + (\epsilon - \beta u)$. The new error term contains $u$, and so does the predictor $x^*$, so the two are correlated. The estimated slope is biased toward zero by the factor $var(x) / (var(x) + var(u))$, which is the reliability of the predictor. This is called attenuation, or regression dilution. Models that represent the noise in the predictors explicitly are called **errors-in-variables** models (examples are Deming regression, total least squares, and structural equation models with latent variables). Note that measurement error in the *outcome* does not cause this problem. It adds to the error variance, but it is not correlated with the predictors.
+- **Simultaneity, or reverse causation.** The outcome also affects the predictor, so whatever influences the outcome, including the error, feeds back into the predictor.
+- **Selection.** Whether an observation is included in the sample depends on the outcome.
+
+Randomly assigning the values of a predictor, as in an experiment, guarantees that it is exogenous. With observational predictors, this assumption cannot be verified from the data alone.
 
 It's important to note that the Gauss-Markov theorem does not require the errors to be normally distributed. However, for hypothesis testing and the construction of confidence intervals, the additional assumption of normally distributed errors is often made.
 
 One of the Gauss-Markov assumptions is the homoscedasticity of errors. When this assumption is violated, OLS is no longer the Best Linear Unbiased Estimator (BLUE). However, WLS, when correctly specified with the inverse of the variances as weights, becomes BLUE. The "best" in BLUE refers to having the smallest variance among the class of linear unbiased estimators.
+
+## References
+
+Aitken, A. C. (1936). On least squares and linear combination of observations. *Proceedings of the Royal Society of Edinburgh, 55*, 42-48. https://doi.org/10.1017/S0370164600014346
