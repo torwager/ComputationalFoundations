@@ -1,172 +1,518 @@
 # Parameterizing models in a GLM
 
+Two separate choices decide what a GLM tests. They are easy to mix up, because the same sets of numbers (1 and -1, Helmert weights, polynomial weights) can appear in either one.
 
-## Two-sample t-test
+1. **How the design matrix $X$ is coded.** A categorical variable such as group has to be turned into numeric columns of $X$. There are many ways to do this. The choice decides what each parameter estimate $\hat{\beta}$ means.
+2. **Which contrasts $C$ are tested.** A contrast is a weighted sum of the parameter estimates, $C^T\hat{\beta}$. The weights are chosen after the model is fitted, and they combine the $\hat{\beta}$s into the comparison we want to test.
 
-In a two-sample $t$-test, we're comparing means from two groups. The design matrix $X$ has one column of ones (for the intercept) and a second column indicating group membership. The group membership column will use numeric codes for the two groups.  
+This page covers them in that order: [Part 1](#coding-x) is about $X$, and [Part 2](#contrasts-c) is about $C$ and how the two are connected.
 
-We will use **effect codes**, which have values of 1 and -1 for each of the groups.
+Two facts hold throughout:
 
-Using $n_1$ to represent the number of samples in Group 1 and $n_2$ to represent the number of samples in Group 2, the design matrix $X$ can be depicted as:
+- **Every full-rank coding of the same groups fits the data equally well.** The fitted values, the residuals, the error variance $\hat{\sigma}^2$ and the overall F-test for group are identical. Only the meaning of the individual $\hat{\beta}$s changes.
+- **Any comparison among group means can be tested under any coding.** The coding changes which contrast weights are needed for that comparison, and it does not change the result.
 
-$$
-X = \begin{bmatrix}
-1 & -1 \\
-1 & -1 \\
-\vdots & \vdots \\
-1 & -1 \\
-1 & 1 \\
-1 & 1 \\
-\vdots & \vdots \\
-1 & 1 \\
-\end{bmatrix}
-$$
+(coding-x)=
+## Part 1: Coding the design matrix $X$
 
-The design matrix $ X $ has $ n_1 + n_2 $ rows, corresponding to all the samples from both groups, and 2 columns (intercept and group indicator).
-- The first column (all ones) represents the intercept. $\hat{\beta}_0$, the slope for the first column, reflects the average $y$ value when the other predictor is zero -- that is, the midpoint of the two groups, or the average of Group 1 and 2.  
-- The second column is an effects-coded variable: it is -1 for all samples from Group 1 (the reference group) and 1 for all samples from Group 2. $\hat{\beta}_1$ reflects half the difference, (Group 2 - Group 1) / 2. (With codes of -0.5 and 0.5 it would equal the full difference.)  
+### The running example
 
-As long as we are not interested in the significance of the intercept, there are many codes that will work. We can use any two different numbers. If we change the codes, the **scale** of $\hat{\beta}_1$ will change, but not the t-value or P-value, because the scale is "canceled out" in the t-test. In addition, the interpretation of the intercept will change, and its significance (t- and P-value) will as well.
-
-For example, we could use **dummy codes** of 0 and 1 for Groups 1 and 2, respectively. This would make the intercept reflect the mean of Group 1, and its P-value reflect whether Group 1's scores were significantly different from 0.  
-
-In brain imaging, we often care about whether the average subject's value (e.g., brain activity) is significantly different from 0, controlling for other predictors, so we care about the intercept. This makes effect codes very useful.
-
-If $n_1$ and $n_2$ are not equal, the intercept will reflect the mean of the two groups, but it will not reflect the average subject (i.e., observation), and its variance will increase. The intercept's variance is the lowest at the mean observation value.  In addition, the variance of $\hat{\beta}_1$ will increase.
-
-## One-way ANOVA with more than 2 groups
-
-In the example above, one regressor was sufficient to code the difference between 2 groups. More generally, we need $k-1$ regressors to code for all possible differences among $k$ groups.  This is because we lose a degree of freedom when we consider the space of differences -- i.e., there is 1 difference across 2 groups, 2 unique differences across 3 groups, etc. Algebraically, differences among $k$ means span a $k-1$-dimensional subspace.
-
-Contrasts do not need to be orthogonal in order for the set of regressors together to capture all possible differences across group means (or, more generally, levels of a categorical variable). But if I want to interpret the significance of any one of the regressors individually, the codes we use should be **orthogonal**.  
-
-**Dummy coding** codes for each group separately, with one group designated as the reference group. e.g., for a categorical variable with 4 levels:
-*c = eye(4)*
-*c = c(:, 1:3)*
-The 4th group is the reference group, and its mean is reflected in the intercept.
-This is **not** an orthogonal set of codes. It is suboptimal if you want to interpret the significance of the individual parameter estimates because we have introduced multicolinearity in the regressors.
+We have 4 groups with 2 observations each, so $X$ has 8 rows. The vector $g$ holds the group number of each observation:
 
 $$
-X = \begin{bmatrix}
+g = \begin{bmatrix} 1 & 1 & 2 & 2 & 3 & 3 & 4 & 4 \end{bmatrix}^T
+$$
+
+A **coding scheme** gives each group one row of numeric codes. We collect these rows in a matrix $K$, with one row per group. Each row of $X$ is then the row of $K$ for that observation's group. In MATLAB this is one line: `X = K(g, :)`.
+
+In the matrices below, the group number $g$ is shown to the left of the vertical line. It is not part of $X$. The columns to the right of the line are the columns of $X$: $x_0$ is the intercept and $x_1, x_2, x_3$ are the group codes.
+
+### What does each $\hat{\beta}$ mean?
+
+One formula answers this for every coding scheme. Let $\mu$ be the vector of the 4 group means. The model says that the mean of each group is its row of codes times $\beta$, so
+
+$$
+\mu = K\beta \qquad \Longrightarrow \qquad \beta = K^{-1}\mu
+$$
+
+**Each row of $K^{-1}$ is the set of weights on the group means that one $\beta$ estimates.** When you are unsure what a coding estimates, compute `inv(K)` and read its rows. The codes in $K$ and the weights in $K^{-1}$ are usually different numbers, which is the main source of confusion between coding $X$ and writing contrasts.
+
+### Warm-up: two groups
+
+With two groups we need the intercept and one column of codes. Here are two common choices, with 3 observations per group:
+
+$$
+\textbf{Effects codes} \quad
+\begin{array}{c|rr}
+g & x_0 & x_1 \\ \hline
+1 & 1 & -1 \\
+1 & 1 & -1 \\
+1 & 1 & -1 \\
+2 & 1 & 1 \\
+2 & 1 & 1 \\
+2 & 1 & 1 \\
+\end{array}
+\qquad \qquad
+\textbf{Dummy codes} \quad
+\begin{array}{c|rr}
+g & x_0 & x_1 \\ \hline
+1 & 1 & 0 \\
+1 & 1 & 0 \\
+1 & 1 & 0 \\
+2 & 1 & 1 \\
+2 & 1 & 1 \\
+2 & 1 & 1 \\
+\end{array}
+$$
+
+- **Effects codes (-1 and 1):** $\hat{\beta}_0$ is the midpoint of the two group means, and $\hat{\beta}_1$ is half the difference, (Group 2 - Group 1) / 2. With codes of -0.5 and 0.5, $\hat{\beta}_1$ is the full difference.
+- **Dummy codes (0 and 1):** $\hat{\beta}_0$ is the mean of Group 1, and $\hat{\beta}_1$ is the full difference, Group 2 - Group 1.
+
+Any two different numbers will work as codes. Changing them changes the **scale** of $\hat{\beta}_1$, but not its t-value or P-value, because the scale cancels in the t-test. What does change is the meaning of the intercept, and with it the intercept's t-value and P-value. With dummy codes, the intercept tests whether Group 1's mean differs from 0. With effects codes, it tests whether the average of the two group means differs from 0.
+
+In brain imaging we often care whether the average participant's value (e.g., brain activity) differs from 0 after controlling for other predictors, so we care about the intercept. This makes effects codes very useful.
+
+If $n_1$ and $n_2$ are not equal, the effects-coded intercept is still the midpoint of the two group means. It is not the mean of all observations, and its variance is larger than it would be with equal group sizes. The variance of $\hat{\beta}_1$ is larger too.
+
+### More than two groups
+
+One column of codes is enough for 2 groups. With $k$ groups we need $k - 1$ columns of codes plus the intercept (or $k$ columns and no intercept), because differences among $k$ means span a $(k-1)$-dimensional space. Using all $k$ indicator columns together with an intercept makes $X$ rank deficient, since the indicator columns sum to the intercept column.
+
+### Cell-means coding
+
+The simplest coding has one indicator column per group and no intercept:
+
+$$
+\begin{array}{c|rrrr}
+g & x_1 & x_2 & x_3 & x_4 \\ \hline
+1 & 1 & 0 & 0 & 0 \\
+1 & 1 & 0 & 0 & 0 \\
+2 & 0 & 1 & 0 & 0 \\
+2 & 0 & 1 & 0 & 0 \\
+3 & 0 & 0 & 1 & 0 \\
+3 & 0 & 0 & 1 & 0 \\
+4 & 0 & 0 & 0 & 1 \\
+4 & 0 & 0 & 0 & 1 \\
+\end{array}
+$$
+
+Here $K$ is the identity matrix, so each $\hat{\beta}$ is simply one group's mean. No $\hat{\beta}$ is a comparison between groups, so every comparison has to be made with a contrast. This is the coding that makes contrasts easiest to write and read, and Part 2 starts from it.
+
+### Dummy coding and centered dummy coding
+
+**Dummy coding** (also called treatment or reference coding) uses an intercept and an indicator column for every group but one. The group left out is the **reference group**. Here it is Group 4. **Centered dummy coding** (called simple coding on the UCLA page linked below) subtracts 1/4 from every code, so that each column of codes sums to zero across the 4 groups.
+
+**Dummy coding (reference = Group 4):**
+
+$$
+\begin{array}{c|rrrr}
+g & x_0 & x_1 & x_2 & x_3 \\ \hline
+1 & 1 & 1 & 0 & 0 \\
+1 & 1 & 1 & 0 & 0 \\
+2 & 1 & 0 & 1 & 0 \\
+2 & 1 & 0 & 1 & 0 \\
+3 & 1 & 0 & 0 & 1 \\
+3 & 1 & 0 & 0 & 1 \\
+4 & 1 & 0 & 0 & 0 \\
+4 & 1 & 0 & 0 & 0 \\
+\end{array}
+$$
+
+**Centered dummy coding:**
+
+$$
+\begin{array}{c|rrrr}
+g & x_0 & x_1 & x_2 & x_3 \\ \hline
+1 & 1 & 3/4 & -1/4 & -1/4 \\
+1 & 1 & 3/4 & -1/4 & -1/4 \\
+2 & 1 & -1/4 & 3/4 & -1/4 \\
+2 & 1 & -1/4 & 3/4 & -1/4 \\
+3 & 1 & -1/4 & -1/4 & 3/4 \\
+3 & 1 & -1/4 & -1/4 & 3/4 \\
+4 & 1 & -1/4 & -1/4 & -1/4 \\
+4 & 1 & -1/4 & -1/4 & -1/4 \\
+\end{array}
+$$
+
+- **Both:** $\hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3$ are the differences Group 1 - Group 4, Group 2 - Group 4 and Group 3 - Group 4.
+- **Dummy:** the intercept $\hat{\beta}_0$ is the mean of the reference group.
+- **Centered dummy:** the intercept is the average of the 4 group means. Centering changes only the intercept.
+
+With unequal group sizes, the codes 3/4 and -1/4 still make the intercept the unweighted average of the group means. If you center by subtracting each column's own mean instead, the intercept becomes the mean of all observations, which weights larger groups more.
+
+### Effects coding
+
+**Effects coding** (also called deviation coding or sum-to-zero coding) is the extension of the -1 and 1 codes to $k$ groups. The last group gets -1 in every column.
+
+$$
+\begin{array}{c|rrrr}
+g & x_0 & x_1 & x_2 & x_3 \\ \hline
+1 & 1 & 1 & 0 & 0 \\
+1 & 1 & 1 & 0 & 0 \\
+2 & 1 & 0 & 1 & 0 \\
+2 & 1 & 0 & 1 & 0 \\
+3 & 1 & 0 & 0 & 1 \\
+3 & 1 & 0 & 0 & 1 \\
+4 & 1 & -1 & -1 & -1 \\
+4 & 1 & -1 & -1 & -1 \\
+\end{array}
+$$
+
+- **Intercept:** the average of the 4 group means (the grand mean).
+- **$\hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3$:** each is one group's mean minus the grand mean. These are comparisons with the average of all groups, not with a reference group.
+- **Group 4:** it has no $\hat{\beta}$ of its own. Its deviation from the grand mean is $-(\hat{\beta}_1 + \hat{\beta}_2 + \hat{\beta}_3)$.
+
+Effects coding and centered dummy coding are easy to confuse, because each one's codes are the other one's weights on the group means:
+
+| | Codes for $x_1$ (Groups 1 to 4) | What $\hat{\beta}_1$ estimates | Weights on the group means (row of $K^{-1}$) |
+|---|---|---|---|
+| Centered dummy | 3/4, -1/4, -1/4, -1/4 | Group 1 - Group 4 | 1, 0, 0, -1 |
+| Effects | 1, 0, 0, -1 | Group 1 - grand mean | 3/4, -1/4, -1/4, -1/4 |
+
+### Helmert and reverse Helmert coding
+
+These codings compare each group with the average of the groups after it (Helmert) or before it (reverse Helmert, also called difference coding). They are most useful when the groups have a natural order.
+
+**Helmert coding:**
+
+$$
+\begin{array}{c|rrrr}
+g & x_0 & x_1 & x_2 & x_3 \\ \hline
+1 & 1 & 3/4 & 0 & 0 \\
+1 & 1 & 3/4 & 0 & 0 \\
+2 & 1 & -1/4 & 2/3 & 0 \\
+2 & 1 & -1/4 & 2/3 & 0 \\
+3 & 1 & -1/4 & -1/3 & 1/2 \\
+3 & 1 & -1/4 & -1/3 & 1/2 \\
+4 & 1 & -1/4 & -1/3 & -1/2 \\
+4 & 1 & -1/4 & -1/3 & -1/2 \\
+\end{array}
+$$
+
+**Reverse Helmert coding:**
+
+$$
+\begin{array}{c|rrrr}
+g & x_0 & x_1 & x_2 & x_3 \\ \hline
+1 & 1 & -1/2 & -1/3 & -1/4 \\
+1 & 1 & -1/2 & -1/3 & -1/4 \\
+2 & 1 & 1/2 & -1/3 & -1/4 \\
+2 & 1 & 1/2 & -1/3 & -1/4 \\
+3 & 1 & 0 & 2/3 & -1/4 \\
+3 & 1 & 0 & 2/3 & -1/4 \\
+4 & 1 & 0 & 0 & 3/4 \\
+4 & 1 & 0 & 0 & 3/4 \\
+\end{array}
+$$
+
+- **Helmert:** $\hat{\beta}_1$ = Group 1 - average of Groups 2, 3, 4. $\hat{\beta}_2$ = Group 2 - average of Groups 3, 4. $\hat{\beta}_3$ = Group 3 - Group 4.
+- **Reverse Helmert:** $\hat{\beta}_1$ = Group 2 - Group 1. $\hat{\beta}_2$ = Group 3 - average of Groups 1, 2. $\hat{\beta}_3$ = Group 4 - average of Groups 1, 2, 3.
+- **Intercept (both):** the average of the 4 group means.
+
+These codes are **orthogonal**: every column of codes is uncorrelated with the others and with the intercept when group sizes are equal.
+
+The fractions are chosen so that each $\hat{\beta}$ is a difference between means in the units of $y$. Integer versions are common. For example, R's `contr.helmert` uses the columns (-1, 1, 0, 0), (-1, -1, 2, 0) and (-1, -1, -1, 3), which is reverse Helmert coding in the terms used here. With those codes the $\hat{\beta}$s are 1/2, 1/3 and 1/4 of the differences above. Their t-values and P-values are unchanged.
+
+The CANlab function `create_orthogonal_contrast_set(4)` returns a set of this kind, with rows (1, -1, 0, 0), (1/2, 1/2, -1, 0) and (1/3, 1/3, 1/3, -1). Each row is a set of **contrast weights**: the average of the earlier groups minus the next group. They are meant to be used as contrasts on group means (Part 2). If the transposed matrix is used as codes in $X$ instead, the model fits equally well, but the $\hat{\beta}$s are 1/2, 2/3 and 3/4 of those differences.
+
+### Polynomial coding for ordered groups
+
+When the groups are equally spaced levels of an ordered variable (e.g., dose), **orthogonal polynomial codes** test for linear, quadratic and cubic trends across the levels. The codes for 4 levels are (-3, -1, 1, 3) for linear, (1, -1, -1, 1) for quadratic and (-1, 3, -3, 1) for cubic. Here each column is scaled to unit length:
+
+$$
+\begin{array}{c|rrrr}
+g & x_0 & \text{linear} & \text{quadratic} & \text{cubic} \\ \hline
+1 & 1 & -0.671 & 0.5 & -0.224 \\
+1 & 1 & -0.671 & 0.5 & -0.224 \\
+2 & 1 & -0.224 & -0.5 & 0.671 \\
+2 & 1 & -0.224 & -0.5 & 0.671 \\
+3 & 1 & 0.224 & -0.5 & -0.671 \\
+3 & 1 & 0.224 & -0.5 & -0.671 \\
+4 & 1 & 0.671 & 0.5 & 0.224 \\
+4 & 1 & 0.671 & 0.5 & 0.224 \\
+\end{array}
+$$
+
+```matlab
+c = [-3 -1 1 3; 1 -1 -1 1; -1 3 -3 1]';   % linear, quadratic, cubic
+c = c ./ vecnorm(c);                      % scale each column to unit length
+K = [ones(4, 1) c];
+```
+
+These codes are orthogonal, and the intercept is the average of the group means. Rescaling a column changes the size of its $\hat{\beta}$ and not its t-value.
+
+### Do the codes need to be orthogonal?
+
+No. Each $\hat{\beta}$ tests a well-defined comparison whether or not the codes are orthogonal. With dummy coding, $\hat{\beta}_1$ is the Group 1 - Group 4 difference, and its t-value is exactly the t-value of that comparison tested any other way (see the [worked example](#worked-example)). The correlation among dummy-coded regressors does not make this test wrong or less precise.
+
+What orthogonal codes add, when group sizes are equal:
+
+- **Uncorrelated estimates.** $(X^TX)^{-1}$ is diagonal, so the $\hat{\beta}$s are uncorrelated. With dummy coding they are correlated (0.5 here), because every one of them uses the same reference group.
+- **Sums of squares that add up.** The $k - 1$ orthogonal comparisons split the between-group sum of squares into separate, non-overlapping pieces.
+
+With unequal group sizes, orthogonal codes no longer give uncorrelated columns of $X$, and these properties hold only approximately.
+
+### Summary of codings for 4 groups
+
+| Coding | Intercept $\hat{\beta}_0$ | $\hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3$ | Codes orthogonal? |
+|---|---|---|---|
+| Cell means | none | ($\hat{\beta}_1$ to $\hat{\beta}_4$) the 4 group means | yes |
+| Dummy | mean of reference group | each group - reference group | no |
+| Centered dummy | average of group means | each group - reference group | no |
+| Effects | average of group means | each group - average of group means | no |
+| Helmert | average of group means | each group - average of later groups | yes |
+| Reverse Helmert | average of group means | each group - average of earlier groups | yes |
+| Polynomial | average of group means | linear, quadratic, cubic trend | yes |
+
+### ANCOVA: adding a continuous covariate
+
+An Analysis of Covariance (ANCOVA) combines group codes and one or more continuous covariates in the same $X$. It estimates group differences while controlling for the covariate. We add a column to the effects-coded $X$ above with each participant's age, centered by subtracting the mean age (42.5):
+
+$$
+\begin{array}{cc|rrrrr}
+g & \text{age} & x_0 & x_1 & x_2 & x_3 & \text{age}_c \\ \hline
+1 & 30 & 1 & 1 & 0 & 0 & -12.5 \\
+1 & 50 & 1 & 1 & 0 & 0 & 7.5 \\
+2 & 25 & 1 & 0 & 1 & 0 & -17.5 \\
+2 & 45 & 1 & 0 & 1 & 0 & 2.5 \\
+3 & 40 & 1 & 0 & 0 & 1 & -2.5 \\
+3 & 60 & 1 & 0 & 0 & 1 & 17.5 \\
+4 & 35 & 1 & -1 & -1 & -1 & -7.5 \\
+4 & 55 & 1 & -1 & -1 & -1 & 12.5 \\
+\end{array}
+$$
+
+The model fits one line per group, and the lines are parallel.
+
+- **Covariate slope:** the change in $y$ per year of age, within groups. It is the same for every group.
+- **Group $\hat{\beta}$s:** the group effects **adjusted** for age. They compare the heights of the parallel lines, that is, the groups at the same age. Their meaning otherwise follows the coding (here, each group minus the average of the groups).
+- **Intercept:** with a centered covariate, the average of the adjusted group means at the mean age. With an uncentered covariate, it is the predicted value at age 0, which is rarely meaningful.
+
+In this model, centering the covariate changes only the intercept. The group $\hat{\beta}$s and the slope stay the same.
+
+### ANCOVA with interactions
+
+To let the slope differ between groups, add the **products** of the group codes and the covariate as extra columns. With 2 groups (effects codes -1 and 1) and 4 observations per group:
+
+$$
+\begin{array}{cc|rrrr}
+g & \text{age} & x_0 & \text{group} & \text{age}_c & \text{group} \times \text{age}_c \\ \hline
+1 & 30 & 1 & -1 & -17.5 & 17.5 \\
+1 & 40 & 1 & -1 & -7.5 & 7.5 \\
+1 & 50 & 1 & -1 & 2.5 & -2.5 \\
+1 & 60 & 1 & -1 & 12.5 & -12.5 \\
+2 & 35 & 1 & 1 & -12.5 & -12.5 \\
+2 & 45 & 1 & 1 & -2.5 & -2.5 \\
+2 & 55 & 1 & 1 & 7.5 & 7.5 \\
+2 & 65 & 1 & 1 & 17.5 & 17.5 \\
+\end{array}
+$$
+
+- **Interaction $\hat{\beta}$:** half the difference between the two groups' slopes (half, because the codes are -1 and 1).
+- **Covariate $\hat{\beta}$:** the average of the two groups' slopes.
+- **Group $\hat{\beta}$:** half the difference between the two lines **where the covariate column equals 0**. The lines are not parallel, so the group difference depends on age.
+
+Centering matters much more here than in the model without an interaction. With a centered covariate, the group $\hat{\beta}$ is the group difference at the mean age. With an uncentered covariate, it is the group difference at age 0. For example, with $y$ = (5, 6, 8, 9, 9, 12, 16, 19) in the table above, the group $\hat{\beta}$ is 2.9 with centered age and -1.85 with uncentered age. The sign reverses, because the two fitted lines cross between age 0 and the ages that were observed. The interaction $\hat{\beta}$ (0.10) is the same either way.
+
+(contrasts-c)=
+## Part 2: Contrasts with the contrast matrix $C$
+
+### What $C$ is
+
+A contrast is a weighted sum of the parameter estimates. Following the [previous page](glm2_param_inference.md), the contrast matrix $C$ has one **row for each column of $X$** and one **column for each contrast**. The contrast values are
+
+$$
+C^T\hat{\beta}
+$$
+
+with variance $\hat{\sigma}^2 C^T(X^TX)^{-1}C$, which gives a t-test for each contrast.
+
+So $C$ is not a part of $X$, and it does not change the model that is fitted. It is applied afterwards, to the $\hat{\beta}$s. Its rows line up with the columns of $X$, which has an important consequence:
+
+**A contrast vector has no meaning by itself. What it tests depends on how $X$ was coded.** Take the weights (1, -1, 0, 0). With cell-means coding they test Group 1 - Group 2. With dummy coding they give $\hat{\beta}_0 - \hat{\beta}_1$, which is the Group 4 mean minus the Group 1 - Group 4 difference. That is not a comparison anyone wants.
+
+### Contrasts on group means
+
+With cell-means coding, each $\hat{\beta}$ is a group mean, so contrast weights apply directly to the group means. Here is a contrast matrix with four contrasts, one per column:
+
+$$
+C = \begin{array}{c|rrrr}
+ & c_1 & c_2 & c_3 & c_4 \\ \hline
+\text{Group 1} & 1 & 1 & 1/2 & -3 \\
+\text{Group 2} & -1 & -1/3 & 1/2 & -1 \\
+\text{Group 3} & 0 & -1/3 & -1/2 & 1 \\
+\text{Group 4} & 0 & -1/3 & -1/2 & 3 \\
+\end{array}
+$$
+
+- **$c_1$:** Group 1 - Group 2, a pairwise comparison.
+- **$c_2$:** Group 1 - the average of the other three groups.
+- **$c_3$:** the average of Groups 1 and 2 - the average of Groups 3 and 4.
+- **$c_4$:** a linear trend across the four groups.
+
+With the example data used below (group means 5, 8, 10 and 14), the contrast values $C^T\hat{\beta}$ are -3, -5.67, -5.5 and 29, with t-values of -1.60, -3.71, -4.16 and 4.90 on 4 error df.
+
+### Properties of contrasts
+
+- **Weights that sum to zero compare groups.** Anything shared by all groups cancels. Weights that do not sum to zero are still valid linear combinations, and they test whether a weighted average differs from zero. For example, (1/4, 1/4, 1/4, 1/4) tests whether the average of the group means differs from zero.
+- **Scale changes the value, not the test.** Multiplying a contrast by a constant multiplies its value and its standard error by the same constant, so the t-value is unchanged. If the positive weights sum to 1 and the negative weights sum to -1, as in $c_1$ to $c_3$, the contrast value is a difference between averages in the units of $y$.
+- **Contrasts can be orthogonal, and do not have to be.** With equal group sizes, two contrasts on group means are orthogonal when the sum of the products of their weights is zero, and their estimates are then uncorrelated. In general the covariance of two contrasts is $\hat{\sigma}^2 c_1^T(X^TX)^{-1}c_2$. A set of $k - 1$ orthogonal contrasts splits the between-group sum of squares into separate pieces. Contrasts that are not orthogonal are still valid tests; they just ask overlapping questions.
+
+Standard sets of contrasts have the same names as the codings in Part 1. Helmert contrasts and polynomial contrasts on 4 group means are:
+
+$$
+C_{\text{Helmert}} = \begin{bmatrix}
 1 & 0 & 0 \\
-0 & 1 & 0 \\
-0 & 0 & 1 \\
-0 & 0 & 0 \\
+-1/3 & 1 & 0 \\
+-1/3 & -1/2 & 1 \\
+-1/3 & -1/2 & -1 \\
+\end{bmatrix}
+\qquad
+C_{\text{polynomial}} = \begin{bmatrix}
+-3 & 1 & -1 \\
+-1 & -1 & 3 \\
+1 & -1 & -3 \\
+3 & 1 & 1 \\
 \end{bmatrix}
 $$
 
-**Simple coding** (also called simple effect coding, or centered dummy coding) codes for each group separately, with one group designated as the reference group. It is dummy coding with the mean subtracted from each column of codes  
-*c = eye(4) - mean(eye(4))*
-*c = c(:, 1:3)*
-The 4th group is the reference group.
-As with dummy coding, each $\hat{\beta}$ is the difference between one group's mean and the reference group's mean. The only thing that changes is the intercept: this is **not** an orthogonal set of codes, but the set together is orthogonal to the intercept, so the intercept is now the average of the group means rather than the mean of the reference group.
+### How coding and contrasts are connected
+
+Coding $X$ and writing contrasts are two routes to the same tests.
+
+**A coded $\hat{\beta}$ is a contrast that has been built into $X$.** From Part 1, $\beta = K^{-1}\mu$, so each $\hat{\beta}$ in a coded model is a contrast on the group means whose weights are a row of $K^{-1}$. Fitting $X$ with Helmert codes and reading off $\hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3$ gives the same values and the same t-tests as fitting $X$ with cell-means coding and applying $C_{\text{Helmert}}$. The columns of $C_{\text{Helmert}}$ are rows 2 to 4 of $K^{-1}$ for Helmert coding.
+
+The Helmert **codes** in $X$ (3/4, -1/4, -1/4, -1/4 in the first column) and the Helmert **contrast weights** in $C$ (1, -1/3, -1/3, -1/3) are different numbers, but they are proportional. That is true only for orthogonal codings. For dummy and effects coding, the codes and the contrast weights are not proportional, as the table in Part 1 shows.
+
+**Any contrast on the group means can be rewritten for any coding.** Let $L$ be a contrast on the group means. Because $\mu = K\beta$,
 
 $$
-X = \begin{bmatrix}
-0.7500 &  -0.2500  & -0.2500  \\
--0.2500 &   0.7500  & -0.2500  \\
--0.2500  & -0.2500  &  0.7500  \\
--0.2500 &  -0.2500 &  -0.2500 \\
-\end{bmatrix}
+L^T\mu = L^TK\beta = (K^TL)^T\beta \qquad \Longrightarrow \qquad C = K^TL
 $$
 
-**Deviation coding** (also called deviation effect coding) compares each group to the grand mean instead of to a reference group. This is the extension to $k$ groups of the 1 and -1 effect codes we used for two groups above.  
-*c = [eye(3); -1 -1 -1]*
-Each $\hat{\beta}$ is the difference between one group's mean and the average of all the group means. The 4th group does not get its own regressor; its deviation from the grand mean is minus the sum of the other three $\hat{\beta}$s.
-This is **not** an orthogonal set of codes, but the set together is orthogonal to the intercept, so the intercept is the average of the group means.
+For example, the comparison Group 1 - Group 4 has $L$ = (1, 0, 0, -1). The weights on the $\hat{\beta}$s that test it are:
+
+| Coding of $X$ | $C = K^TL$ |
+|---|---|
+| Cell means | (1, 0, 0, -1) |
+| Dummy (reference = Group 4) | (0, 1, 0, 0) |
+| Centered dummy | (0, 1, 0, 0) |
+| Effects | (0, 2, 1, 1) |
+| Helmert | (0, 1, 1/3, 1/2) |
+| Reverse Helmert | (0, -1/2, -1/3, -1) |
+
+Every row gives the same contrast value and the same t-value. Under effects coding the weights are (0, 2, 1, 1), which few people would guess. This is why it is essential to know how $X$ was coded before writing a contrast, and why cell-means coding is often the easiest choice when the tests of interest are contrasts.
+
+### Testing several contrasts together: F-contrasts
+
+A contrast matrix with $q$ columns can also be tested as a set, with an F-test on $q$ and $n - p$ degrees of freedom:
 
 $$
-X = \begin{bmatrix}
-1 & 0 & 0 \\
-0 & 1 & 0 \\
-0 & 0 & 1 \\
--1 & -1 & -1 \\
-\end{bmatrix}
+F = \frac{(C^T\hat{\beta})^T \left[ C^T(X^TX)^{-1}C \right]^{-1} (C^T\hat{\beta})}{q\,\hat{\sigma}^2}
 $$
 
-These two are easy to confuse, because the same numbers appear in both, in different roles. The codes we enter as regressors are not the same thing as the weights on the group means that each $\hat{\beta}$ estimates (the contrast weights). With deviation coding, the first $\hat{\beta}$ estimates Group 1 minus the grand mean, which is $0.75\mu_1 - 0.25\mu_2 - 0.25\mu_3 - 0.25\mu_4$: these contrast weights are the first column of the simple coding matrix. With simple coding, the first $\hat{\beta}$ estimates $\mu_1 - \mu_4$, whose contrast weights $[1, 0, 0, -1]$ are the first column of the deviation coding matrix. The UCLA page linked below lists both the "regression coding" (what to enter as regressors) and the "contrast coding" (what is estimated) for each system.
+The overall test for any difference among 4 groups uses any 3 linearly independent contrasts among the group means. It gives the same F whichever 3 are chosen and however $X$ is coded (F = 8.14, P = 0.035 for the example data). In a coded model with an intercept, it is the test that $\beta_1 = \beta_2 = \beta_3 = 0$.
 
-**Difference coding** (or Reverse Helmert coding)
-In this coding system, each level is compared to the mean of the previous levels. With the signs used here, each $\hat{\beta}$ is proportional to the mean of the previous levels minus the current level.
+### Contrasts in ANCOVA
 
-$$
-X = \begin{bmatrix}
-1 & 1/2 & 1/3 \\
--1 & 1/2 & 1/3 \\
-0 & -1 & 1/3 \\
-0 & 0 & -1 \\
-\end{bmatrix}
-$$
+In an ANCOVA, $C$ has a row for every column of $X$, including the covariate columns.
 
-This **is** an orthogonal set of codes, so you can interpret the significance of individual $\hat{\beta}$s without problems of introduced multicolinearity. And the set together is orthogonal to the intercept, so the intercept will still be interpreted as the average outcome value.
+- **Adjusted group comparisons:** put the usual weights on the group columns and 0 on the covariate. With cell-means coding plus a centered covariate, (1, 0, 0, -1, 0) tests Group 1 - Group 4 adjusted for the covariate.
+- **Slope differences:** in a model with group-by-covariate products, put the weights on the product columns.
 
-The CANlab function *create_orthogonal_contrast_set* creates these kinds of codes for any number of levels.
-e.g.,
-*contrasts = create_orthogonal_contrast_set(4)'*
-Creates 3 columns, each containing a set of codes for a regressor.
+(worked-example)=
+## Worked example
 
-**Helmert coding** is the opposite of difference coding:  instead of comparing each level of categorical variable to the mean of the previous levels, it is compared to the mean of the subsequent levels.
+This example builds $X$ from $g$ under six codings, fits each model, and tests the comparison Group 1 - Group 4 under each one, using $C = K^TL$.
 
-Which should you choose?  An orthogonal set is always a good bet. But it depends on what effects you want to be able to interpret.
+::::{tab-set}
+:::{tab-item} MATLAB
+```matlab
+g = [1 1 2 2 3 3 4 4]';                   % group of each observation
+y = [4 6 7 9 8 12 13 15]';                % outcome; group means are 5, 8, 10, 14
 
-[here](https://stats.oarc.ucla.edu/spss/faq/coding-systems-for-categorical-variables-in-regression-analysis/) is a useful page on this.
+% K has one row of codes per group. Column 1 is the intercept (except cell means).
+I4 = eye(4);
+K.cellmeans  = I4;
+K.dummy      = [ones(4,1) I4(:, 1:3)];                       % reference = group 4
+K.centered   = [ones(4,1) I4(:, 1:3) - 1/4];
+K.effects    = [ones(4,1) [eye(3); -1 -1 -1]];
+K.helmert    = [ones(4,1) [3/4 0 0; -1/4 2/3 0; -1/4 -1/3 1/2; -1/4 -1/3 -1/2]];
+K.revhelmert = [ones(4,1) [-1/2 -1/3 -1/4; 1/2 -1/3 -1/4; 0 2/3 -1/4; 0 0 3/4]];
 
-## Linear and polynomial trends for ordinal variables
+L = [1 0 0 -1]';                          % contrast on the group means: group 1 - group 4
 
-**Orthogonal polynomial coding** is quite useful when you have ordinal variables in which the levels are equally spaced, and you want to test for linear, quadratic, etc. effects across the levels.     
+names = fieldnames(K);
+for i = 1:numel(names)
+    Ki = K.(names{i});
+    X  = Ki(g, :);                        % design matrix: look up each observation's row of codes
+    b  = X \ y;                           % parameter estimates
+    e  = y - X * b;
+    s2 = (e' * e) / (size(X, 1) - size(X, 2));
+    C  = Ki' * L;                         % the same contrast, written for this coding
+    t  = (C' * b) / sqrt(s2 * C' * inv(X' * X) * C);
+    fprintf('%-11s b = [%6.2f %6.2f %6.2f %6.2f]   C = [%2g %2g %2g %2g]   C''b = %5.2f   t = %5.2f   SSE = %g\n', ...
+        names{i}, b, C, C' * b, t, e' * e);
+end
+```
+:::
+:::{tab-item} Python
+```python
+import numpy as np
 
-$$
-X = \begin{bmatrix}
--0.6708  &  0.5000  & -0.2236  \\
--0.2236  & -0.5000  &  0.6708  \\
- 0.2236  & -0.5000  & -0.6708  \\
- 0.6708  &  0.5000  &  0.2236  \\
- \end{bmatrix}
- $$
+g = np.array([1, 1, 2, 2, 3, 3, 4, 4])            # group of each observation
+y = np.array([4, 6, 7, 9, 8, 12, 13, 15.])        # outcome; group means are 5, 8, 10, 14
 
-*c = [-3 -1 1 3; 1 -1 -1 1; -1 3 -3 1]';   % linear, quadratic, cubic*
-*c = [c(:, 1) ./ norm(c(:, 1)) c(:, 2) ./ norm(c(:, 2)) c(:, 3) ./ norm(c(:, 3))]*
+# K has one row of codes per group. Column 1 is the intercept (except cell means).
+I4, one = np.eye(4), np.ones((4, 1))
+K = {
+    "cellmeans":  I4,
+    "dummy":      np.hstack([one, I4[:, :3]]),                       # reference = group 4
+    "centered":   np.hstack([one, I4[:, :3] - 1/4]),
+    "effects":    np.hstack([one, np.vstack([np.eye(3), -np.ones(3)])]),
+    "helmert":    np.hstack([one, [[3/4, 0, 0], [-1/4, 2/3, 0], [-1/4, -1/3, 1/2], [-1/4, -1/3, -1/2]]]),
+    "revhelmert": np.hstack([one, [[-1/2, -1/3, -1/4], [1/2, -1/3, -1/4], [0, 2/3, -1/4], [0, 0, 3/4]]]),
+}
 
-## ANCOVA
+L = np.array([1, 0, 0, -1.])                      # contrast on the group means: group 1 - group 4
 
-An Analysis of Covariance (ANCOVA) integrates ANOVA and regression. ANCOVA evaluates the influence of an independent variable on a dependent variable while statistically controlling for the effects of one or more continuous covariates.
+for name, Ki in K.items():
+    X = Ki[g - 1, :]                              # design matrix: look up each observation's row of codes
+    b = np.linalg.solve(X.T @ X, X.T @ y)         # parameter estimates
+    e = y - X @ b
+    s2 = e @ e / (X.shape[0] - X.shape[1])
+    C = Ki.T @ L                                  # the same contrast, written for this coding
+    t = (C @ b) / np.sqrt(s2 * C @ np.linalg.inv(X.T @ X) @ C)
+    print(f"{name:11s} b = {np.round(b, 2)}   C = {np.round(C, 3)}   C'b = {C @ b:5.2f}   t = {t:5.2f}   SSE = {e @ e:g}")
+```
+:::
+::::
 
-For this example, let's use:
+Output (MATLAB):
 
-1. A categorical variable with two levels (for simplicity): $Group$ (e.g., Treatment vs. Control). This variable will be effect-coded.
-2. A continuous variable: $Covariate$ (e.g., Age).
+```text
+cellmeans   b = [  5.00   8.00  10.00  14.00]   C = [ 1  0  0 -1]   C'b = -9.00   t = -4.81   SSE = 14
+dummy       b = [ 14.00  -9.00  -6.00  -4.00]   C = [ 0  1  0  0]   C'b = -9.00   t = -4.81   SSE = 14
+centered    b = [  9.25  -9.00  -6.00  -4.00]   C = [ 0  1  0  0]   C'b = -9.00   t = -4.81   SSE = 14
+effects     b = [  9.25  -4.25  -1.25   0.75]   C = [ 0  2  1  1]   C'b = -9.00   t = -4.81   SSE = 14
+helmert     b = [  9.25  -5.67  -4.00  -4.00]   C = [ 0  1 0.333333 0.5]   C'b = -9.00   t = -4.81   SSE = 14
+revhelmert  b = [  9.25   3.00   3.50   6.33]   C = [ 0 -0.5 -0.333333 -1]   C'b = -9.00   t = -4.81   SSE = 14
+```
 
-Here's how the design matrix $X$ might look for an ANCOVA model:
+What to notice:
 
-1. The first column consists of all ones, representing the intercept.
-2. The second column is an effect code for the categorical variable $Group$. Let's say -1 for Control and +1 for Treatment.
-3. The third column represents the continuous covariate.
+- **Same fit.** The residual sum of squares (SSE) is 14 under every coding.
+- **Different $\hat{\beta}$s.** Each row of `b` matches the summary table in Part 1. For example, the dummy-coded intercept is 14, the mean of Group 4, and the other intercepts are 9.25, the average of the four group means.
+- **Same contrast.** Group 1 - Group 4 is -9 with t = -4.81 under every coding, using a different $C$ each time.
+- **A coded $\hat{\beta}$ is a contrast.** Under dummy coding, $C$ = (0, 1, 0, 0) just picks out $\hat{\beta}_1$. So the t-test on the dummy-coded $\hat{\beta}_1$ is the same test as the contrast (1, 0, 0, -1) on the cell means.
 
-Now, using matrix notation:
+Code for this page: MATLAB script [glm4_codings_demo.m](matlab_code/glm4_codings_demo.m)
 
-$$
-X = \begin{bmatrix}
-1 & -1 & Covariate_1 \\
-1 & -1 & Covariate_2 \\
-\vdots & \vdots & \vdots \\
-1 & 1 & Covariate_{n-1} \\
-1 & 1 & Covariate_n \\
-\end{bmatrix}
-$$
+## Which should you choose?
 
-Where:
+- **If your questions are specific comparisons among groups,** cell-means coding plus contrasts is the most transparent choice. Each $\hat{\beta}$ is a group mean, and each contrast can be read directly.
+- **If you want to read the tests straight from the $\hat{\beta}$s,** choose the coding whose $\hat{\beta}$s are the comparisons you want: dummy coding for comparisons with a control group, effects coding for comparisons with the average, Helmert or polynomial coding for ordered groups.
+- **If the intercept matters,** as it often does in brain imaging, use a coding whose intercept is the average of the group means (centered dummy, effects, Helmert or polynomial), and center any covariates.
+- **If the model includes interactions,** center the covariates and use codes that sum to zero, so that each lower-order $\hat{\beta}$ is an average effect and not the effect at an arbitrary zero point.
 
-- The first column (all ones) represents the intercept.
-- The second column represents the effect-coded categorical variable $Group$ (Control vs. Treatment).
-- The third column represents the continuous covariate for each individual (or observation).
-
-The coefficients estimated in an ANCOVA model will give:
-
-1. The overall mean (from the intercept), provided the covariate is mean-centered. With an uncentered covariate, the intercept is the predicted value when the covariate equals 0.
-2. The adjusted effect of the treatment (after accounting for the covariate).
-3. The influence of the covariate on the dependent variable.
-
-## ANCOVA with interactions
-
-Often, you may want to estimate the interaction between a continuous covariate and a categorical covariate.
-In this case, you would effect code the group, enter continuous codes for the covariate(s), and then calculate the element-wise products of these 2 regressors and enter them as a 3rd regressor.
+The UCLA statistical consulting group has a useful [page on coding systems](https://stats.oarc.ucla.edu/spss/faq/coding-systems-for-categorical-variables-in-regression-analysis/). For each system it lists both the "regression coding" (the codes entered in $X$, our $K$) and the "contrast coding" (what each $\hat{\beta}$ estimates, our $K^{-1}$).
