@@ -11,7 +11,7 @@ Two facts hold throughout:
 
 - **Every full-rank coding of the same groups fits the data equally well.** The fitted values, the residuals, the error variance $\hat{\sigma}^2$ and the overall F-test for group are identical. Only the meaning of the individual $\hat{\beta}s$ changes.
 - **Any comparison among group means can be tested under any coding.** The coding changes which contrast weights are needed for that comparison, but it does not change the result (i.e., descriptive or inferential statistics).
-- **Colinearity matters for regressors, not contrasts**. Regression coefficients ($\betas$) are estimated simultaneously, and colinearity among them affects their estimates and statistical inferences. Contrast matrices $C$ are applied to $\hat{\beta}s$ after estimation and colinearity among them (columns of $C$ in the notation here) does not alter their estimates or inferences. 
+- **Colinearity matters for regressors, not contrasts**. Regression coefficients (${\beta}s$) are estimated simultaneously, and colinearity among them affects their estimates and statistical inferences. Contrast matrices $C$ are applied to $\hat{\beta}s$ after estimation and colinearity among them (columns of $C$ in the notation here) does not alter their estimates or inferences. 
 
 (coding-x)=
 ## Part 1: Coding the design matrix $X$
