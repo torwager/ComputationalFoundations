@@ -24,19 +24,80 @@ $$
 g = \begin{bmatrix} 1 & 1 & 2 & 2 & 3 & 3 & 4 & 4 \end{bmatrix}^T
 $$
 
-A **coding scheme** gives each group one row of numeric codes. We collect these rows in a matrix $K$, with one row per group. Each row of $X$ is then the row of $K$ for that observation's group. In MATLAB this is one line: `X = K(g, :)`.
+A **coding scheme** gives each group one row of numeric codes. We collect these rows in a matrix $K$, with one row per group. $K$ is the design matrix with the repeated rows removed: it has one row for each group, where $X$ has one row for each observation. Each row of $X$ is the row of $K$ for that observation's group. In MATLAB this is one line: `X = K(g, :)`.
 
-In the matrices below, the group number $g$ is shown to the left of the vertical line. It is not part of $X$. The columns to the right of the line are the columns of $X$: $x_0$ is the intercept and $x_1, x_2, x_3$ are the group codes.
+For example, here are $K$ and $X$ for dummy coding, which is described in more detail below. Group 1's codes (1, 1, 0, 0) are row 1 of $K$, and they appear in $X$ in every row where $g = 1$.
+
+$$
+K = \begin{array}{c|rrrr}
+g & x_0 & x_1 & x_2 & x_3 \\
+\hline
+1 & 1 & 1 & 0 & 0 \\
+2 & 1 & 0 & 1 & 0 \\
+3 & 1 & 0 & 0 & 1 \\
+4 & 1 & 0 & 0 & 0 \\
+\end{array}
+\qquad \Longrightarrow \qquad
+X = \begin{array}{c|rrrr}
+g & x_0 & x_1 & x_2 & x_3 \\
+\hline
+1 & 1 & 1 & 0 & 0 \\
+1 & 1 & 1 & 0 & 0 \\
+2 & 1 & 0 & 1 & 0 \\
+2 & 1 & 0 & 1 & 0 \\
+3 & 1 & 0 & 0 & 1 \\
+3 & 1 & 0 & 0 & 1 \\
+4 & 1 & 0 & 0 & 0 \\
+4 & 1 & 0 & 0 & 0 \\
+\end{array}
+$$
+
+In these matrices and the ones below, the group number $g$ is shown to the left of the vertical line. It is not part of $K$ or $X$. The columns to the right of the line are the columns of $X$: $x_0$ is the intercept and $x_1, x_2, x_3$ are the group codes.
 
 ### What does each $\hat{\beta}$ mean?
 
-One formula answers this for every coding scheme. Let $\mu$ be the vector of the 4 group means. The model says that the mean of each group is its row of codes times $\beta$, so
+The model says that the mean of each group is its row of codes times $\beta$. Let $\mu_1$ to $\mu_4$ be the 4 group means. For the dummy-coded $K$ above, reading across its rows gives one equation per group:
+
+$$
+\begin{aligned}
+\mu_1 &= \beta_0 + \beta_1 \\
+\mu_2 &= \beta_0 + \beta_2 \\
+\mu_3 &= \beta_0 + \beta_3 \\
+\mu_4 &= \beta_0
+\end{aligned}
+$$
+
+Solving these four equations for the $\beta s$ tells us what each one means. The last equation gives $\beta_0 = \mu_4$, and substituting it into the first gives $\beta_1 = \mu_1 - \mu_4$, and so on.
+
+In matrix form, the four equations are $\mu = K\beta$, and solving them is the same as inverting $K$:
 
 $$
 \mu = K\beta \qquad \Longrightarrow \qquad \beta = K^{-1}\mu
 $$
 
-**Each row of $K^{-1}$ is the set of weights on the group means that one $\beta$ estimates.** When you are unsure what a coding estimates, compute `inv(K)` and read its rows. The codes in $K$ and the weights in $K^{-1}$ are usually different numbers, which is the main source of confusion between coding $X$ and writing contrasts.
+For the dummy-coded $K$, the inverse is:
+
+$$
+K^{-1} = \begin{array}{c|rrrr}
+ & \mu_1 & \mu_2 & \mu_3 & \mu_4 \\
+\hline
+\beta_0 & 0 & 0 & 0 & 1 \\
+\beta_1 & 1 & 0 & 0 & -1 \\
+\beta_2 & 0 & 1 & 0 & -1 \\
+\beta_3 & 0 & 0 & 1 & -1 \\
+\end{array}
+$$
+
+Read across each row. The row for $\beta_0$ has a 1 under $\mu_4$, so $\beta_0 = \mu_4$, the mean of Group 4. The row for $\beta_1$ has 1 under $\mu_1$ and -1 under $\mu_4$, so $\beta_1 = \mu_1 - \mu_4$, the difference between Groups 1 and 4.
+
+```matlab
+K = [1 1 0 0; 1 0 1 0; 1 0 0 1; 1 0 0 0];   % dummy codes, one row per group
+inv(K)                                      % one row per beta, one column per group mean
+```
+
+**Each row of $K^{-1}$ is the set of weights on the group means that one $\beta$ estimates.** This works for every coding scheme. For dummy coding the answer is easy to see without any algebra. For other codings it is not, and `inv(K)` is the reliable way to find out what a coding estimates.
+
+Notice that the codes in $K$ and the weights in $K^{-1}$ are different numbers. Confusing the two is the main source of confusion between coding $X$ and writing contrasts.
 
 ### Simple example: two groups
 
@@ -45,7 +106,8 @@ With two groups we need the intercept and one column of codes. Here are two comm
 $$
 \textbf{Effects codes} \quad
 \begin{array}{c|rr}
-g & x_0 & x_1 \\ \hline
+g & x_0 & x_1 \\
+\hline
 1 & 1 & -1 \\
 1 & 1 & -1 \\
 1 & 1 & -1 \\
@@ -56,7 +118,7 @@ g & x_0 & x_1 \\ \hline
 \qquad \qquad
 \textbf{Dummy codes} \quad
 \begin{array}{c|rr}
-g & x_0 & x_1 \\ 
+g & x_0 & x_1 \\
 \hline
 1 & 1 & 0 \\
 1 & 1 & 0 \\
@@ -86,7 +148,8 @@ The simplest coding has one indicator column per group and no intercept:
 
 $$
 \begin{array}{c|rrrr}
-g & x_1 & x_2 & x_3 & x_4 \\ \hline
+g & x_1 & x_2 & x_3 & x_4 \\
+\hline
 1 & 1 & 0 & 0 & 0 \\
 1 & 1 & 0 & 0 & 0 \\
 2 & 0 & 1 & 0 & 0 \\
@@ -108,7 +171,8 @@ Here $K$ is the identity matrix, so each $\hat{\beta}$ is simply one group's mea
 
 $$
 \begin{array}{c|rrrr}
-g & x_0 & x_1 & x_2 & x_3 \\ \hline
+g & x_0 & x_1 & x_2 & x_3 \\
+\hline
 1 & 1 & 1 & 0 & 0 \\
 1 & 1 & 1 & 0 & 0 \\
 2 & 1 & 0 & 1 & 0 \\
@@ -124,7 +188,8 @@ $$
 
 $$
 \begin{array}{c|rrrr}
-g & x_0 & x_1 & x_2 & x_3 \\ \hline
+g & x_0 & x_1 & x_2 & x_3 \\
+\hline
 1 & 1 & 3/4 & -1/4 & -1/4 \\
 1 & 1 & 3/4 & -1/4 & -1/4 \\
 2 & 1 & -1/4 & 3/4 & -1/4 \\
@@ -148,7 +213,8 @@ With unequal group sizes, the codes 3/4 and -1/4 still make the intercept the un
 
 $$
 \begin{array}{c|rrrr}
-g & x_0 & x_1 & x_2 & x_3 \\ \hline
+g & x_0 & x_1 & x_2 & x_3 \\
+\hline
 1 & 1 & 1 & 0 & 0 \\
 1 & 1 & 1 & 0 & 0 \\
 2 & 1 & 0 & 1 & 0 \\
@@ -179,7 +245,8 @@ These codings compare each group with the average of the groups after it (Helmer
 
 $$
 \begin{array}{c|rrrr}
-g & x_0 & x_1 & x_2 & x_3 \\ \hline
+g & x_0 & x_1 & x_2 & x_3 \\
+\hline
 1 & 1 & 3/4 & 0 & 0 \\
 1 & 1 & 3/4 & 0 & 0 \\
 2 & 1 & -1/4 & 2/3 & 0 \\
@@ -195,7 +262,8 @@ $$
 
 $$
 \begin{array}{c|rrrr}
-g & x_0 & x_1 & x_2 & x_3 \\ \hline
+g & x_0 & x_1 & x_2 & x_3 \\
+\hline
 1 & 1 & -1/2 & -1/3 & -1/4 \\
 1 & 1 & -1/2 & -1/3 & -1/4 \\
 2 & 1 & 1/2 & -1/3 & -1/4 \\
@@ -213,9 +281,9 @@ $$
 
 These codes are **orthogonal**: every column of codes is uncorrelated with the others and with the intercept when group sizes are equal.
 
-The fractions are chosen so that each $\hat{\beta}$ is a difference between means in the units of $y$. Integer versions are common. For example, R's `contr.helmert` uses the columns (-1, 1, 0, 0), (-1, -1, 2, 0) and (-1, -1, -1, 3), which is reverse Helmert coding in the terms used here. With those codes the $\hat{\beta}$s are 1/2, 1/3 and 1/4 of the differences above. Their t-values and P-values are unchanged.
+The fractions are chosen so that each $\hat{\beta}$ is a difference between means in the units of $y$. Integer versions are common. For example, R's `contr.helmert` uses the columns (-1, 1, 0, 0), (-1, -1, 2, 0) and (-1, -1, -1, 3), which is reverse Helmert coding in the terms used here. With those codes the $\hat{\beta}s$ are 1/2, 1/3 and 1/4 of the differences above. Their t-values and P-values are unchanged.
 
-The CANlab function `create_orthogonal_contrast_set(4)` returns a set of this kind, with rows (1, -1, 0, 0), (1/2, 1/2, -1, 0) and (1/3, 1/3, 1/3, -1). Each row is a set of **contrast weights**: the average of the earlier groups minus the next group. They are meant to be used as contrasts on group means (Part 2). If the transposed matrix is used as codes in $X$ instead, the model fits equally well, but the $\hat{\beta}$s are 1/2, 2/3 and 3/4 of those differences.
+The CANlab function `create_orthogonal_contrast_set(4)` returns a set of this kind, with rows (1, -1, 0, 0), (1/2, 1/2, -1, 0) and (1/3, 1/3, 1/3, -1). Each row is a set of **contrast weights**: the average of the earlier groups minus the next group. They are meant to be used as contrasts on group means (Part 2). If the transposed matrix is used as codes in $X$ instead, the model fits equally well, but the $\hat{\beta}s$ are 1/2, 2/3 and 3/4 of those differences.
 
 ### Polynomial coding for ordered groups
 
@@ -223,7 +291,8 @@ When the groups are equally spaced levels of an ordered variable (e.g., dose), *
 
 $$
 \begin{array}{c|rrrr}
-g & x_0 & \text{linear} & \text{quadratic} & \text{cubic} \\ \hline
+g & x_0 & \text{linear} & \text{quadratic} & \text{cubic} \\
+\hline
 1 & 1 & -0.671 & 0.5 & -0.224 \\
 1 & 1 & -0.671 & 0.5 & -0.224 \\
 2 & 1 & -0.224 & -0.5 & 0.671 \\
@@ -249,7 +318,7 @@ No. Each $\hat{\beta}$ tests a well-defined comparison whether or not the codes 
 
 What orthogonal codes add, when group sizes are equal:
 
-- **Uncorrelated estimates.** $(X^TX)^{-1}$ is diagonal, so the $\hat{\beta}$s are uncorrelated. With dummy coding they are correlated (0.5 here), because every one of them uses the same reference group.
+- **Uncorrelated estimates.** $(X^TX)^{-1}$ is diagonal, so the $\hat{\beta}s$ are uncorrelated. With dummy coding they are correlated (0.5 here), because every one of them uses the same reference group.
 - **Sums of squares that add up.** The $k - 1$ orthogonal comparisons split the between-group sum of squares into separate, non-overlapping pieces.
 
 With unequal group sizes, orthogonal codes no longer give uncorrelated columns of $X$, and these properties hold only approximately.
@@ -272,7 +341,8 @@ An Analysis of Covariance (ANCOVA) combines group codes and one or more continuo
 
 $$
 \begin{array}{cc|rrrrr}
-g & \text{age} & x_0 & x_1 & x_2 & x_3 & \text{age}_c \\ \hline
+g & \text{age} & x_0 & x_1 & x_2 & x_3 & \text{age}_c \\
+\hline
 1 & 30 & 1 & 1 & 0 & 0 & -12.5 \\
 1 & 50 & 1 & 1 & 0 & 0 & 7.5 \\
 2 & 25 & 1 & 0 & 1 & 0 & -17.5 \\
@@ -287,10 +357,10 @@ $$
 The model fits one line per group, and the lines are parallel.
 
 - **Covariate slope:** the change in $y$ per year of age, within groups. It is the same for every group.
-- **Group $\hat{\beta}$s:** the group effects **adjusted** for age. They compare the heights of the parallel lines, that is, the groups at the same age. Their meaning otherwise follows the coding (here, each group minus the average of the groups).
+- **Group $\hat{\beta}s$:** the group effects **adjusted** for age. They compare the heights of the parallel lines, that is, the groups at the same age. Their meaning otherwise follows the coding (here, each group minus the average of the groups).
 - **Intercept:** with a centered covariate, the average of the adjusted group means at the mean age. With an uncentered covariate, it is the predicted value at age 0, which is rarely meaningful.
 
-In this model, centering the covariate changes only the intercept. The group $\hat{\beta}$s and the slope stay the same.
+In this model, centering the covariate changes only the intercept. The group $\hat{\beta}s$ and the slope stay the same.
 
 ### ANCOVA with interactions
 
@@ -298,7 +368,8 @@ To let the slope differ between groups, add the **products** of the group codes 
 
 $$
 \begin{array}{cc|rrrr}
-g & \text{age} & x_0 & \text{group} & \text{age}_c & \text{group} \times \text{age}_c \\ \hline
+g & \text{age} & x_0 & \text{group} & \text{age}_c & \text{group} \times \text{age}_c \\
+\hline
 1 & 30 & 1 & -1 & -17.5 & 17.5 \\
 1 & 40 & 1 & -1 & -7.5 & 7.5 \\
 1 & 50 & 1 & -1 & 2.5 & -2.5 \\
@@ -329,7 +400,7 @@ $$
 
 with variance $\hat{\sigma}^2 C^T(X^TX)^{-1}C$, which gives a t-test for each contrast.
 
-So $C$ is not a part of $X$, and it does not change the model that is fitted. It is applied afterwards, to the $\hat{\beta}$s. Its rows line up with the columns of $X$, which has an important consequence:
+So $C$ is not a part of $X$, and it does not change the model that is fitted. It is applied afterwards, to the $\hat{\beta}s$. Its rows line up with the columns of $X$, which has an important consequence:
 
 **A contrast vector has no meaning by itself. What it tests depends on how $X$ was coded.** Take the weights (1, -1, 0, 0). With cell-means coding they test Group 1 - Group 2. With dummy coding they give $\hat{\beta}_0 - \hat{\beta}_1$, which is the Group 4 mean minus the Group 1 - Group 4 difference. That is not a comparison anyone wants.
 
@@ -339,7 +410,8 @@ With cell-means coding, each $\hat{\beta}$ is a group mean, so contrast weights 
 
 $$
 C = \begin{array}{c|rrrr}
- & c_1 & c_2 & c_3 & c_4 \\ \hline
+ & c_1 & c_2 & c_3 & c_4 \\
+\hline
 \text{Group 1} & 1 & 1 & 1/2 & -3 \\
 \text{Group 2} & -1 & -1/3 & 1/2 & -1 \\
 \text{Group 3} & 0 & -1/3 & -1/2 & 1 \\
@@ -382,7 +454,7 @@ $$
 
 Coding $X$ and writing contrasts are two routes to the same tests.
 
-**A coded $\hat{\beta}$ is a contrast that has been built into $X$.** From Part 1, $\beta = K^{-1}\mu$, so each $\hat{\beta}$ in a coded model is a contrast on the group means whose weights are a row of $K^{-1}$. Fitting $X$ with Helmert codes and reading off $\hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3$ gives the same values and the same t-tests as fitting $X$ with cell-means coding and applying $C_{\text{Helmert}}$. The columns of $C_{\text{Helmert}}$ are rows 2 to 4 of $K^{-1}$ for Helmert coding.
+**A coded $\hat{\beta}$ is a contrast that has been built into $X$.** From Part 1, $\beta = K^{-1}\mu$, so each $\hat{\beta}$ in a coded model is a contrast on the group means whose weights are a row of $K^{-1}$. Fitting $X$ with Helmert codes and reading off the three group coefficients gives the same values and the same t-tests as fitting $X$ with cell-means coding and applying $C_{\text{Helmert}}$. The columns of $C_{\text{Helmert}}$ are rows 2 to 4 of $K^{-1}$ for Helmert coding.
 
 The Helmert **codes** in $X$ (3/4, -1/4, -1/4, -1/4 in the first column) and the Helmert **contrast weights** in $C$ (1, -1/3, -1/3, -1/3) are different numbers, but they are proportional. That is true only for orthogonal codings. For dummy and effects coding, the codes and the contrast weights are not proportional, as the table in Part 1 shows.
 
@@ -392,7 +464,7 @@ $$
 L^T\mu = L^TK\beta = (K^TL)^T\beta \qquad \Longrightarrow \qquad C = K^TL
 $$
 
-For example, the comparison Group 1 - Group 4 has $L$ = (1, 0, 0, -1). The weights on the $\hat{\beta}$s that test it are:
+For example, the comparison Group 1 - Group 4 has $L$ = (1, 0, 0, -1). The weights on the $\hat{\beta}s$ that test it are:
 
 | Coding of $X$ | $C = K^TL$ |
 |---|---|
@@ -410,7 +482,7 @@ Every row gives the same contrast value and the same t-value. Under effects codi
 A contrast matrix with $q$ columns can also be tested as a set, with an F-test on $q$ and $n - p$ degrees of freedom:
 
 $$
-F = \frac{(C^T\hat{\beta})^T \left[ C^T(X^TX)^{-1}C \right]^{-1} (C^T\hat{\beta})}{q\,\hat{\sigma}^2}
+F = \frac{(C^T\hat{\beta})^T \left[ C^T(X^TX)^{-1}C \right]^{-1} (C^T\hat{\beta})}{q \hat{\sigma}^2}
 $$
 
 The overall test for any difference among 4 groups uses any 3 linearly independent contrasts among the group means. It gives the same F whichever 3 are chosen and however $X$ is coded (F = 8.14, P = 0.035 for the example data). In a coded model with an intercept, it is the test that $\beta_1 = \beta_2 = \beta_3 = 0$.
@@ -504,7 +576,7 @@ revhelmert  b = [  9.25   3.00   3.50   6.33]   C = [ 0 -0.5 -0.333333 -1]   C'b
 What to notice:
 
 - **Same fit.** The residual sum of squares (SSE) is 14 under every coding.
-- **Different $\hat{\beta}$s.** Each row of `b` matches the summary table in Part 1. For example, the dummy-coded intercept is 14, the mean of Group 4, and the other intercepts are 9.25, the average of the four group means.
+- **Different $\hat{\beta}s$.** Each row of `b` matches the summary table in Part 1. For example, the dummy-coded intercept is 14, the mean of Group 4, and the other intercepts are 9.25, the average of the four group means.
 - **Same contrast.** Group 1 - Group 4 is -9 with t = -4.81 under every coding, using a different $C$ each time.
 - **A coded $\hat{\beta}$ is a contrast.** Under dummy coding, $C$ = (0, 1, 0, 0) just picks out $\hat{\beta}_1$. So the t-test on the dummy-coded $\hat{\beta}_1$ is the same test as the contrast (1, 0, 0, -1) on the cell means.
 
@@ -513,7 +585,7 @@ Code for this page: MATLAB script [glm4_codings_demo.m](matlab_code/glm4_codings
 ## Which should you choose?
 
 - **If your questions are specific comparisons among groups,** cell-means coding plus contrasts is the most transparent choice. Each $\hat{\beta}$ is a group mean, and each contrast can be read directly.
-- **If you want to read the tests straight from the $\hat{\beta}$s,** choose the coding whose $\hat{\beta}$s are the comparisons you want: dummy coding for comparisons with a control group, effects coding for comparisons with the average, Helmert or polynomial coding for ordered groups.
+- **If you want to read the tests straight from the $\hat{\beta}s$,** choose the coding whose $\hat{\beta}s$ are the comparisons you want: dummy coding for comparisons with a control group, effects coding for comparisons with the average, Helmert or polynomial coding for ordered groups.
 - **If the intercept matters,** as it often does in brain imaging, use a coding whose intercept is the average of the group means (centered dummy, effects, Helmert or polynomial), and center any covariates.
 - **If the model includes interactions,** center the covariates and use codes that sum to zero, so that each lower-order $\hat{\beta}$ is an average effect and not the effect at an arbitrary zero point.
 
