@@ -1,6 +1,6 @@
 # Parameterizing models in a GLM
 
-Two separate choices decide what a GLM tests. They are easy to mix up, because the same sets of numbers (1 and -1, Helmert weights, polynomial weights) can appear in either one.
+Specifying, or parameterizing, a GLM involves choices about two separate processes: **Coding** turns group assignments and/or continuous variables into numeric codes in the design matrix (X), and **contrasts** specify combinations of coefficients about which statistical inferences are made. They are easy to mix up, because the same sets of numbers (1 and -1, Helmert weights, polynomial weights) can appear in either one.
 
 1. **How the design matrix $X$ is coded.** A categorical variable such as group has to be turned into numeric columns of $X$. There are many ways to do this. The choice decides what each parameter estimate $\hat{\beta}$ means.
 2. **Which contrasts $C$ are tested.** A contrast is a weighted sum of the parameter estimates, $C^T\hat{\beta}$. The weights are chosen after the model is fitted, and they combine the $\hat{\beta}$s into the comparison we want to test.
@@ -10,7 +10,8 @@ This page covers them in that order: [Part 1](#coding-x) is about $X$, and [Part
 Two facts hold throughout:
 
 - **Every full-rank coding of the same groups fits the data equally well.** The fitted values, the residuals, the error variance $\hat{\sigma}^2$ and the overall F-test for group are identical. Only the meaning of the individual $\hat{\beta}$s changes.
-- **Any comparison among group means can be tested under any coding.** The coding changes which contrast weights are needed for that comparison, and it does not change the result.
+- **Any comparison among group means can be tested under any coding.** The coding changes which contrast weights are needed for that comparison, but it does not change the result (i.e., descriptive or inferential statistics).
+- **Colinearity matters for regressors, not contrasts**. Regression coefficients ($\beta$s) are estimated simultaneously, and colinearity among them affects their estimates and statistical inferences. Contrast matrices $C$ are applied to $\hat{\beta}$s after estimation and colinearity among them (columns of $C$ in the notation here) does not alter their estimates or inferences. 
 
 (coding-x)=
 ## Part 1: Coding the design matrix $X$
