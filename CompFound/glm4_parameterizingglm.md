@@ -38,7 +38,7 @@ $$
 
 **Each row of $K^{-1}$ is the set of weights on the group means that one $\beta$ estimates.** When you are unsure what a coding estimates, compute `inv(K)` and read its rows. The codes in $K$ and the weights in $K^{-1}$ are usually different numbers, which is the main source of confusion between coding $X$ and writing contrasts.
 
-### Warm-up: two groups
+### Simple example: two groups
 
 With two groups we need the intercept and one column of codes. Here are two common choices, with 3 observations per group:
 
@@ -56,7 +56,8 @@ g & x_0 & x_1 \\ \hline
 \qquad \qquad
 \textbf{Dummy codes} \quad
 \begin{array}{c|rr}
-g & x_0 & x_1 \\ \hline
+g & x_0 & x_1 \\ 
+\hline
 1 & 1 & 0 \\
 1 & 1 & 0 \\
 1 & 1 & 0 \\
