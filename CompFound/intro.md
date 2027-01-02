@@ -1,7 +1,9 @@
 # Computational foundations for Neuroscience
 
 ## Psych 178 ##
-Fall 2023, Tor Wager
+Tor Wager
+Original course: Fall 2023
+Updated: Jan 2027
 
 Assignments:
 https://canvas.dartmouth.edu/courses/60516
